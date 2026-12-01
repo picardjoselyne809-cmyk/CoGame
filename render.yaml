@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: cogame
+    runtime: docker
+    region: singapore
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: cogame-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: COGAME_DATA_DIR
+        value: /var/data
+      - key: COGAME_ADMIN_USERNAME
+        sync: false
+      - key: COGAME_ADMIN_PASSWORD
+        sync: false
+      - key: COGAME_INTERACTION_MODEL_API_KEY
+        sync: false
+      - key: COGAME_RESEARCH_MODEL_API_KEY
+        sync: false
+      - key: BAIDU_SEARCH_API_KEY
+        sync: false

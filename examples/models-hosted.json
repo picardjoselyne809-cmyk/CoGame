@@ -1,0 +1,71 @@
+{
+  "research": {
+    "service": {
+      "model": "deepseek-v4-flash",
+      "endpoint": "https://api.deepseek.com/chat/completions",
+      "keyEnv": "COGAME_RESEARCH_MODEL_API_KEY",
+      "jsonMode": true,
+      "thinking": "disabled",
+      "timeoutSeconds": 60
+    },
+    "enabled": true
+  },
+  "internal": {
+    "default": [
+      "cogame-zidongyanjiu",
+      "deepseek-v4-flash"
+    ],
+    "failure": "manual",
+    "fields": [
+      "topics",
+      "terms",
+      "excerpts",
+      "options"
+    ],
+    "services": {
+      "cogame-zidongyanjiu": {
+        "keyEnv": "COGAME_RESEARCH_MODEL_API_KEY",
+        "endpoint": "https://api.deepseek.com/chat/completions",
+        "models": [
+          "deepseek-v4-flash"
+        ],
+        "jsonMode": true,
+        "thinking": "disabled",
+        "timeoutSeconds": 60
+      }
+    },
+    "exportableDigests": [],
+    "scopes": [
+      "retrieve",
+      "extract",
+      "propose"
+    ]
+  },
+  "interaction": {
+    "default": [
+      "cogame-jiaohu",
+      "deepseek-v4-flash"
+    ],
+    "fields": [
+      "terms",
+      "options"
+    ],
+    "failure": "manual",
+    "scopes": [
+      "edit",
+      "answer"
+    ],
+    "services": {
+      "cogame-jiaohu": {
+        "keyEnv": "COGAME_INTERACTION_MODEL_API_KEY",
+        "endpoint": "https://api.deepseek.com/chat/completions",
+        "models": [
+          "deepseek-v4-flash"
+        ],
+        "jsonMode": true,
+        "thinking": "disabled",
+        "timeoutSeconds": 60
+      }
+    }
+  }
+}

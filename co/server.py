@@ -21,11 +21,17 @@ from co.research_pipeline import ResearchPipeline
 from co.web_research import public_sources_config
 from co.accounts import Accounts
 from http.cookies import SimpleCookie
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def run(config, catalog_path, db, port, model_config=None,deployment=None,import_db=None,search_provider=None,account_login=False):
+def run(config, catalog_path, db, port, model_config=None,deployment=None,import_db=None,search_provider=None,account_login=False,public_origin=None):
+    if public_origin:
+        parsed=urlsplit(public_origin)
+        require(parsed.scheme=='https' and parsed.hostname and not parsed.username and not parsed.password
+                and not parsed.path and not parsed.query and not parsed.fragment,'公网来源须为完整HTTPS域名且不含路径')
+        require(account_login and not deployment,'托管模式必须启用账号登录且不能混用独立TLS部署')
     require(deployment or os.environ.get('COGAME_REQUIRE_DEPLOYMENT')!='1','必须指定商业部署配置')
     boundary=None
     if deployment:
@@ -89,6 +95,12 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
         tokens = {secrets.token_urlsafe(24):a for a in agents}
     previews = {}
     accounts=Accounts(store,agents[0]) if account_login else None
+    if public_origin and not accounts.exists():
+        username=os.environ.get('COGAME_ADMIN_USERNAME','')
+        password=os.environ.get('COGAME_ADMIN_PASSWORD','')
+        require(username and password,'首次托管启动须设置管理员账号环境变量')
+        initial=accounts.authenticate(username,password,setup=True)
+        accounts.logout(initial)
     mutations=Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -112,6 +124,7 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
 
         def do_GET(self):
             path=self.path.partition('?')[0]
+            if path=='/healthz':return self.reply({'ok':True})
             if accounts and path=='/auth/status':return self.reply({'initialized':accounts.exists()})
             if accounts and path=='/login':return self.reply((ROOT/'web/login.html').read_bytes(),mime='text/html; charset=utf-8')
             if accounts and path in ('/workbench','/tasks','/intake') and not accounts.viewer(self.session_token()):
@@ -149,15 +162,15 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
             if accounts and self.path.startswith('/auth/'):
                 try:
                     origin=self.headers.get('Origin')
-                    require(not origin or origin==('https://' if boundary else 'http://')+self.headers.get('Host',''),'请求来源不匹配')
+                    require(not origin or origin==(public_origin or ('https://' if boundary else 'http://')+self.headers.get('Host','')),'请求来源不匹配')
                     require(self.headers.get('Content-Type','').startswith('application/json'),'需要JSON请求')
                     n=int(self.headers.get('Content-Length',0));require(0<n<=4096,'登录请求过大')
                     p=json.loads(self.rfile.read(n))
-                    suffix='; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if boundary else '')
+                    suffix='; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if boundary or public_origin else '')
                     if self.path=='/auth/logout':
                         accounts.logout(self.session_token());return self.reply({'ok':True},cookie='cogame_session=; Max-Age=0'+suffix)
                     require(self.path in ('/auth/login','/auth/setup'),'未知认证操作')
-                    if self.path=='/auth/setup':require(self.client_address[0] in ('127.0.0.1','::1'),'首次账号须在本机初始化')
+                    if self.path=='/auth/setup':require(not public_origin and self.client_address[0] in ('127.0.0.1','::1'),'首次账号须在本机初始化')
                     token=accounts.authenticate(p.get('username'),p.get('password'),self.path=='/auth/setup',self.client_address[0])
                     return self.reply({'ok':True},cookie='cogame_session='+token+'; Max-Age=28800'+suffix)
                 except Exception as exc:return self.reply({'error':str(exc)},400)
@@ -165,7 +178,7 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
             viewer = accounts.viewer(self.session_token()) if accounts else (tokens.get(auth[7:]) if auth.startswith('Bearer ') else None)
             if accounts and viewer:
                 origin=self.headers.get('Origin')
-                if origin and origin!=('https://' if boundary else 'http://')+self.headers.get('Host',''):return self.reply({'error':'请求来源不匹配'},403)
+                if origin and origin!=(public_origin or ('https://' if boundary else 'http://')+self.headers.get('Host','')):return self.reply({'error':'请求来源不匹配'},403)
             if not viewer:
                 return self.reply({'error':'角色凭证无效'},403)
             try:
@@ -270,13 +283,13 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
                     boundary.audit('request-rejected',dict(viewer=viewer))
                 self.reply({'error':'请求未通过部署校验' if boundary else str(exc)},400)
 
-    host=boundary.cfg.get('listen','127.0.0.1') if boundary else '127.0.0.1'
+    host=boundary.cfg.get('listen','127.0.0.1') if boundary else ('0.0.0.0' if public_origin else '127.0.0.1')
     server=ThreadingHTTPServer((host,port),Handler)
     if boundary:
         server.socket=tls.wrap_socket(server.socket,server_side=True)
         print(f'https://{host}:{server.server_port}',flush=True)
     else:
-        print(f'http://127.0.0.1:{server.server_port}',flush=True)
+        print(public_origin or f'http://127.0.0.1:{server.server_port}',flush=True)
         for token,agent in (tokens.items() if not accounts else []):
             print(agent,token,flush=True)
     server.serve_forever()
