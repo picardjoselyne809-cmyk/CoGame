@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CoGame 登录</title><link rel="stylesheet" href="/workbench.css">
+<main style="max-width:440px;margin:10vh auto;padding:24px"><h1>CoGame</h1><h2 id="heading">账号登录</h2><p id="intro">登录后进入工作台。</p><form id="form"><label>用户名<input id="username" autocomplete="username" required maxlength="80"></label><label>密码<input id="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256"></label><button id="submit">登录</button></form><p id="status" role="status"></p></main>
+<script>
+let setup=false;
+fetch('/auth/status').then(r=>r.json()).then(d=>{setup=!d.initialized;if(setup){document.getElementById('heading').textContent='创建本机管理员账号';document.getElementById('intro').textContent='首次使用，请设置用户名和至少10字符的密码。';document.getElementById('submit').textContent='创建账号并进入';document.getElementById('password').autocomplete='new-password'}});
+document.getElementById('form').onsubmit=async e=>{e.preventDefault();const b=document.getElementById('submit');b.disabled=true;try{const r=await fetch(setup?'/auth/setup':'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value,password:document.getElementById('password').value})});const d=await r.json();if(!r.ok)throw Error(d.error);location.href='/workbench'}catch(e){document.getElementById('status').textContent=e.message}finally{b.disabled=false}};
+</script></html>

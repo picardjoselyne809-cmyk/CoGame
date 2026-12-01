@@ -1,0 +1,167 @@
+{
+  "schema": "cogame.benchmark.v1",
+  "players": [
+    "A",
+    "B"
+  ],
+  "actions": {
+    "A": [
+      "L",
+      "H"
+    ],
+    "B": [
+      "L",
+      "H"
+    ]
+  },
+  "game": {
+    "rounds": 1,
+    "order": "simultaneous",
+    "history": "restricted",
+    "payoffKnowledge": "type-dependent",
+    "typeKnowledge": "private",
+    "coalitional": false,
+    "agreements": "none",
+    "commonPayoffRule": true,
+    "commonPrior": true,
+    "types": {
+      "A": [
+        "L",
+        "H"
+      ],
+      "B": [
+        "only"
+      ]
+    },
+    "prior": [
+      {
+        "types": [
+          "L",
+          "only"
+        ],
+        "probability": "1/3"
+      },
+      {
+        "types": [
+          "H",
+          "only"
+        ],
+        "probability": "2/3"
+      }
+    ],
+    "payoffs": [
+      {
+        "types": [
+          "L",
+          "only"
+        ],
+        "actions": [
+          "L",
+          "L"
+        ],
+        "payoffs": [
+          2,
+          1
+        ]
+      },
+      {
+        "types": [
+          "L",
+          "only"
+        ],
+        "actions": [
+          "L",
+          "H"
+        ],
+        "payoffs": [
+          2,
+          0
+        ]
+      },
+      {
+        "types": [
+          "L",
+          "only"
+        ],
+        "actions": [
+          "H",
+          "L"
+        ],
+        "payoffs": [
+          0,
+          0
+        ]
+      },
+      {
+        "types": [
+          "L",
+          "only"
+        ],
+        "actions": [
+          "H",
+          "H"
+        ],
+        "payoffs": [
+          0,
+          1
+        ]
+      },
+      {
+        "types": [
+          "H",
+          "only"
+        ],
+        "actions": [
+          "L",
+          "L"
+        ],
+        "payoffs": [
+          0,
+          1
+        ]
+      },
+      {
+        "types": [
+          "H",
+          "only"
+        ],
+        "actions": [
+          "L",
+          "H"
+        ],
+        "payoffs": [
+          0,
+          0
+        ]
+      },
+      {
+        "types": [
+          "H",
+          "only"
+        ],
+        "actions": [
+          "H",
+          "L"
+        ],
+        "payoffs": [
+          2,
+          0
+        ]
+      },
+      {
+        "types": [
+          "H",
+          "only"
+        ],
+        "actions": [
+          "H",
+          "H"
+        ],
+        "payoffs": [
+          2,
+          1
+        ]
+      }
+    ]
+  }
+}

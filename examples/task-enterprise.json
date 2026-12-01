@@ -1,0 +1,269 @@
+{
+  "brief": "协商有限生产工时，兼顾交付量与履约成本。",
+  "when": "2025-06-01",
+  "assumptions": {
+    "proposals": {
+      "agent-d11": {
+        "goals": [
+          {
+            "metric": "按期交付件数",
+            "direction": "maximize"
+          }
+        ],
+        "actions": [
+          {
+            "id": "request",
+            "label": "报价预留产能",
+            "issuer": "r1",
+            "permission": "act",
+            "after": [],
+            "effects": [
+              {
+                "state": "capacity.offered",
+                "op": "set",
+                "value": 30
+              }
+            ],
+            "observers": [
+              "agent-d11",
+              "agent-d21",
+              "agent-d12",
+              "agent-d22"
+            ]
+          }
+        ],
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "resources": [
+          {
+            "pool": "lineHours",
+            "amount": 30
+          }
+        ],
+        "constraints": [
+          {
+            "state": "capacity.committed",
+            "op": "<=",
+            "value": 30
+          }
+        ],
+        "partners": [
+          {
+            "actor": "agent-d21",
+            "request": "request",
+            "response": "respond"
+          }
+        ],
+        "information": [
+          "period"
+        ],
+        "exit": [
+          "拒绝订单"
+        ]
+      },
+      "agent-d21": {
+        "goals": [
+          {
+            "metric": "按期交付件数",
+            "direction": "maximize"
+          }
+        ],
+        "actions": [
+          {
+            "id": "respond",
+            "label": "复核交期并接受产能",
+            "issuer": "r2",
+            "permission": "review",
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "state": "capacity.committed",
+                "op": "set",
+                "value": 20
+              }
+            ],
+            "observers": [
+              "agent-d11",
+              "agent-d21"
+            ]
+          }
+        ],
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "resources": [
+          {
+            "pool": "lineHours",
+            "amount": 20
+          }
+        ],
+        "constraints": [
+          {
+            "state": "capacity.committed",
+            "op": "<=",
+            "value": 20
+          }
+        ],
+        "partners": [],
+        "information": [
+          "request"
+        ],
+        "exit": [
+          "拒绝订单"
+        ]
+      },
+      "agent-d12": {
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "goals": [
+          {
+            "metric": "排产及时率",
+            "direction": "maximize"
+          }
+        ],
+        "actions": [
+          {
+            "id": "agent-d12.register",
+            "label": "编制排期1",
+            "issuer": "r1",
+            "permission": "act",
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "state": "production.schedule1",
+                "op": "set",
+                "value": "recorded"
+              }
+            ],
+            "observers": [
+              "agent-d12"
+            ]
+          }
+        ],
+        "resources": [],
+        "constraints": [
+          {
+            "state": "capacity.offered",
+            "op": ">",
+            "value": 0
+          }
+        ],
+        "partners": [],
+        "information": [
+          "request"
+        ],
+        "exit": [
+          "停止本轮参与"
+        ]
+      },
+      "agent-d22": {
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "goals": [
+          {
+            "metric": "排产及时率",
+            "direction": "maximize"
+          }
+        ],
+        "actions": [
+          {
+            "id": "agent-d22.register",
+            "label": "编制排期2",
+            "issuer": "r2",
+            "permission": "review",
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "state": "production.schedule2",
+                "op": "set",
+                "value": "recorded"
+              }
+            ],
+            "observers": [
+              "agent-d22"
+            ]
+          }
+        ],
+        "resources": [],
+        "constraints": [
+          {
+            "state": "capacity.offered",
+            "op": ">",
+            "value": 0
+          }
+        ],
+        "partners": [],
+        "information": [
+          "request"
+        ],
+        "exit": [
+          "停止本轮参与"
+        ]
+      }
+    },
+    "resources": [
+      {
+        "id": "lineHours",
+        "capacity": 100,
+        "unit": "工时"
+      }
+    ],
+    "parameters": {
+      "unitCost": {
+        "value": null,
+        "range": [
+          2,
+          5
+        ],
+        "unit": "元/件",
+        "status": "用户假设"
+      }
+    },
+    "events": [
+      {
+        "id": "maintenance",
+        "at": {
+          "after": "request",
+          "before": "respond"
+        },
+        "probability": 0.1,
+        "effects": [
+          {
+            "state": "capacity.offered",
+            "op": "add",
+            "value": -5
+          }
+        ],
+        "observers": [
+          "agent-d11",
+          "agent-d21"
+        ],
+        "status": "用户假设"
+      }
+    ],
+    "termination": [
+      {
+        "state": "capacity.committed",
+        "op": ">=",
+        "value": 20
+      }
+    ]
+  }
+}

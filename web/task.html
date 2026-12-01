@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CoGame · 实验输入</title>
+<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/welcome/assets/legacy-cursor.css"><script type="module" src="/welcome/assets/legacy-cursor.js"></script>
+<a href="/intake">角色资料</a><h1>任务与实验输入</h1><section><label>当前角色凭证 <input id="token" type="password"></label>
+<label>任务说明<textarea id="brief" rows="2" placeholder="各参与方要解决什么问题？"></textarea></label>
+<label>模拟时点 <input id="when" type="date"></label>
+<details open><summary>公共任务假设 · 可编辑 JSON</summary><small>这里的输入对参与者公开。可从空对象开始，或载入测试案例再编辑。私有资料通过角色资料入口导入。</small><p><button data-example="public">载入共享资源案例</button><button data-example="enterprise">载入产能案例</button></p><textarea id="spec" rows="9">{}</textarea></details>
+<button id="create">独立提案并整合</button><button id="edit">保存修改并重新提案</button></section>
+<section><label>草案 ID <input id="task"></label><button id="read">读取草案</button>
+<label><input id="confirm" type="checkbox"> 我已审阅当前版本的依据、假设和未解决问题，确认冻结本版输入</label>
+<button id="freeze">冻结已审阅版本</button><label>冻结版本 ID <input id="version" size="50"></label><button id="versionRead">读取冻结版本</button><button id="download">下载当前冻结 JSON</button></section>
+<section><h2>模型与自然语言修改</h2>
+<button id="modelLoad">读取获准模型</button> <select id="modelChoice"></select> <button id="modelSave">保存我的选择</button>
+<label>要修改的角色 <select id="editActor"></select></label><label>要提前的动作（多动作时填写 ID）<input id="editAction"></label>
+<textarea id="instruction" placeholder="例：甲方先报价，但其他方看不到甲方成本。请在上方选定甲方。"></textarea>
+<button id="diff">预览字段差异</button><button id="acceptDiff" disabled>确认差异并生成新版本</button><button id="undoDiff">撤销本次修改并生成恢复版本</button>
+<pre id="diffResult"></pre></section>
+<section><h2>运行冻结任务并追问</h2><label>实验设置 <select id="preset"><option value="public">公共预算验收设置</option><option value="enterprise">企业产能验收设置</option></select></label>
+<label>随机种子 <input type="number" id="seed" value="31"></label><button id="experiment">按表单运行当前冻结版本</button>
+<label>本次区间参数（可选 JSON，如 {"unitCost":4}）<input id="runParams" value="{}"></label>
+<label>运行 ID <input id="runId"></label><button id="runExport">导出本角色的决策回放</button><label>问题 <input id="question" value="本次收益是多少？"></label><button id="ask">查看回答和引用</button><pre id="answer"></pre></section>
+<section><h2>提案、依据与检查结果</h2><div id="status" role="status"></div><pre id="out"></pre></section>
+<script>
+const el=id=>document.getElementById(id)
+let current=null
+el('when').value=new Date().toLocaleDateString('sv-SE')
+function reset(){current=null;el('confirm').checked=false;el('out').textContent='';el('status').textContent='';
+ for(const k of ['diffResult','answer','modelChoice','editActor'])el(k).replaceChildren()
+ el('runId').value='';clearTicket()}
+el('token').oninput=()=>{reset();for(const k of ['brief','task','version','instruction','editAction','question'])el(k).value='';el('spec').value='{}';el('runParams').value='{}'}
+for(const k of ['brief','spec','when','task'])el(k).oninput=()=>{el('confirm').checked=false}
+for(const b of document.querySelectorAll('[data-example]'))b.onclick=async()=>{
+ const s=await (await fetch('/examples/task-'+b.dataset.example+'.json')).json()
+ reset();el('brief').value=s.brief;el('when').value=s.when;el('spec').value=JSON.stringify(s.assumptions,null,2)}
+async function call(op){
+ const p={task:el('task').value,revision:current?.revision,version:el('version').value}
+ if(['edit','create','freeze'].includes(op))Object.assign(p,{brief:el('brief').value,when:el('when').value,assumptions:JSON.parse(el('spec').value)})
+ if(op==='freeze'){
+   if(!current||current.version||current.task!==p.task||current.brief!==p.brief||current.asOf!==p.when||JSON.stringify(current.assumptions)!==JSON.stringify(p.assumptions))throw Error('请先保存修改并审阅最新草案')
+   p.confirmed=el('confirm').checked
+ }
+ display(await service('/task/'+op,p))
+}
+function display(d){
+ current=d;clearTicket();el('task').value=d.task;el('confirm').checked=false
+ el('editActor').replaceChildren(...d.actors.map(a=>new Option(a.entity.name+' · '+a.actor,a.actor)))
+ el('brief').value=d.brief;el('when').value=d.asOf;el('spec').value=JSON.stringify(d.assumptions,null,2)
+ if(d.version)el('version').value=d.version
+ el('status').textContent='修订 '+d.revision+' · '+d.solveStatus+' · '+d.questions.length+' 项待处理'
+ el('out').textContent=d.questions.map(x=>x.question).join('\n')+'\n'+JSON.stringify(d,null,2)
+ document.dispatchEvent(new CustomEvent('cogame-task',{detail:d}))
+}
+let ticket=null
+function clearTicket(){ticket=null;el('acceptDiff').disabled=true}
+for(const k of ['editActor','editAction','instruction','version'])el(k).addEventListener('input',clearTicket)
+async function service(path,data={}){
+ const credential=el('token').value
+ const r=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+credential},body:JSON.stringify(data)})
+ const d=await r.json();if(credential!==el('token').value)throw Error('凭证已变更')
+ if(!r.ok)throw Error(d.error);return d
+}
+function bind(id,fn){el(id).onclick=()=>Promise.resolve().then(fn).catch(e=>el('status').textContent=e.message)}
+function choices(d){
+ el('modelChoice').disabled=Boolean(d.deploymentDisabled)
+ el('modelSave').disabled=Boolean(d.deploymentDisabled)
+ if(d.deploymentDisabled)el('status').textContent='此部署已禁用模型调用'
+ el('modelChoice').replaceChildren(new Option('禁用交互模型','null'))
+ for(const [service,models] of Object.entries(d.services))for(const model of models)
+   el('modelChoice').add(new Option(service+' / '+model,JSON.stringify([service,model])))
+ el('modelChoice').value=JSON.stringify(d.choice)
+}
+bind('modelLoad',async()=>choices(await service('/model/options')))
+bind('modelSave',async()=>{const [s,m]=JSON.parse(el('modelChoice').value)||[]
+ choices(await service('/model/select',{service:s,model:m}));el('status').textContent='交互模型选择已保存'})
+bind('diff',async()=>{clearTicket();const d=await service('/interaction/preview',{version:el('version').value,
+ target:el('editActor').value,action:el('editAction').value,text:el('instruction').value})
+ el('diffResult').textContent=(d.modelStatus==='unavailable'?'模型未能连接，以下为本地规则解析的待确认修改。\n':'')+JSON.stringify(d,null,2);ticket=d.ticket;el('acceptDiff').disabled=false})
+bind('acceptDiff',async()=>display(await service('/interaction/confirm',{ticket,confirmed:true})))
+bind('undoDiff',async()=>display(await service('/interaction/undo',{version:el('version').value,confirmed:true})))
+bind('experiment',async()=>{const d=await service('/interaction/run',{version:el('version').value,
+ preset:el('preset').value,seed:Number(el('seed').value),parameters:JSON.parse(el('runParams').value)});el('runId').value=d.run;el('answer').textContent=JSON.stringify(d,null,2)})
+bind('ask',async()=>{const d=await service('/interaction/ask',{run:el('runId').value,text:el('question').value})
+ el('answer').textContent=JSON.stringify(d,null,2)})
+for(const [id,op] of Object.entries({create:'create',edit:'edit',read:'read',freeze:'freeze',versionRead:'version'}))el(id).onclick=()=>call(op).catch(e=>el('status').textContent=e.message)
+async function downloadReport(request){
+ const report=await service('/report/export',request)
+ const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a')
+ a.href=u;a.download='cogame-'+(request.version||request.run)+(report.ciphertext?'.encrypted':'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+bind('download',async()=>{if(!current?.version)throw Error('请先读取冻结版本');await downloadReport({version:current.version})})
+bind('runExport',async()=>downloadReport({run:el('runId').value}))
+</script></html>

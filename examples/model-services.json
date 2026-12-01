@@ -1,0 +1,46 @@
+{
+  "internal": {
+    "services": {
+      "local": {
+        "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+        "models": [
+          "internal-model"
+        ]
+      }
+    },
+    "default": null,
+    "scopes": [
+      "retrieve",
+      "extract",
+      "propose"
+    ],
+    "fields": [
+      "topics",
+      "terms",
+      "excerpts",
+      "options"
+    ],
+    "exportableDigests": [],
+    "failure": "manual"
+  },
+  "interaction": {
+    "services": {
+      "local": {
+        "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+        "models": [
+          "chat-model"
+        ]
+      }
+    },
+    "default": null,
+    "scopes": [
+      "edit",
+      "answer"
+    ],
+    "fields": [
+      "terms",
+      "options"
+    ],
+    "failure": "manual"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema":"cogame.benchmark.v1",
+  "description":"合成四方协调实验。baseline与enhanced均代表履行基本义务后的额外资源投入选择；收益为教学用效用分，不来自实际案例或人民币，不能推断现实治理最优性。",
+  "players":["upstream","downstream","dispatch","supply"],
+  "actions":{"upstream":["baseline","enhanced"],"downstream":["baseline","enhanced"],"dispatch":["baseline","enhanced"],"supply":["baseline","enhanced"]},
+  "scenario":{"id":"cross-boundary-water-emergency","version":1,"evidenceMode":"synthetic","modelScope":"finite-abstraction"},
+  "game":{
+    "rounds":1,"order":"simultaneous","history":"restricted","payoffKnowledge":"common","typeKnowledge":"public","coalitional":false,"agreements":"none",
+    "payoffs":[
+      {"actions":["baseline","baseline","baseline","baseline"],"payoffs":[0,0,0,0]},
+      {"actions":["baseline","baseline","baseline","enhanced"],"payoffs":[0,0,0,-1]},
+      {"actions":["baseline","baseline","enhanced","baseline"],"payoffs":[0,0,-1,0]},
+      {"actions":["baseline","baseline","enhanced","enhanced"],"payoffs":[0,0,-1,-1]},
+      {"actions":["baseline","enhanced","baseline","baseline"],"payoffs":[0,-1,0,0]},
+      {"actions":["baseline","enhanced","baseline","enhanced"],"payoffs":[0,-1,0,-1]},
+      {"actions":["baseline","enhanced","enhanced","baseline"],"payoffs":[0,-1,-1,0]},
+      {"actions":["baseline","enhanced","enhanced","enhanced"],"payoffs":[0,-1,-1,-1]},
+      {"actions":["enhanced","baseline","baseline","baseline"],"payoffs":[-1,0,0,0]},
+      {"actions":["enhanced","baseline","baseline","enhanced"],"payoffs":[-1,0,0,-1]},
+      {"actions":["enhanced","baseline","enhanced","baseline"],"payoffs":[-1,0,-1,0]},
+      {"actions":["enhanced","baseline","enhanced","enhanced"],"payoffs":[-1,0,-1,-1]},
+      {"actions":["enhanced","enhanced","baseline","baseline"],"payoffs":[-1,-1,0,0]},
+      {"actions":["enhanced","enhanced","baseline","enhanced"],"payoffs":[-1,-1,0,-1]},
+      {"actions":["enhanced","enhanced","enhanced","baseline"],"payoffs":[-1,-1,-1,0]},
+      {"actions":["enhanced","enhanced","enhanced","enhanced"],"payoffs":[3,3,3,3]}
+    ]
+  }
+}

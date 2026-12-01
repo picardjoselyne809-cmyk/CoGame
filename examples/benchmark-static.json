@@ -1,0 +1,68 @@
+{
+  "schema": "cogame.benchmark.v1",
+  "players": [
+    "A",
+    "B"
+  ],
+  "actions": {
+    "A": [
+      "C",
+      "D"
+    ],
+    "B": [
+      "C",
+      "D"
+    ]
+  },
+  "game": {
+    "rounds": 1,
+    "order": "simultaneous",
+    "history": "restricted",
+    "payoffKnowledge": "common",
+    "typeKnowledge": "public",
+    "coalitional": false,
+    "agreements": "none",
+    "payoffs": [
+      {
+        "actions": [
+          "C",
+          "C"
+        ],
+        "payoffs": [
+          3,
+          3
+        ]
+      },
+      {
+        "actions": [
+          "C",
+          "D"
+        ],
+        "payoffs": [
+          0,
+          5
+        ]
+      },
+      {
+        "actions": [
+          "D",
+          "C"
+        ],
+        "payoffs": [
+          5,
+          0
+        ]
+      },
+      {
+        "actions": [
+          "D",
+          "D"
+        ],
+        "payoffs": [
+          1,
+          1
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "mode": "dedicated",
+  "namespace": "cogame-dedicated",
+  "vault": "deployment-data/dedicated.vault",
+  "listen": "127.0.0.1",
+  "externalModels": false,
+  "externalSearch": false,
+  "vaultKeyEnv": "COGAME_VAULT_KEY",
+  "signingKeyEnv": "COGAME_AUDIT_SIGNING_KEY",
+  "reportKeysEnv": "COGAME_ROLE_REPORT_KEYS",
+  "tokensEnv": "COGAME_ROLE_TOKENS",
+  "tlsCert": "deployment-certs/server.pem",
+  "tlsKey": "deployment-certs/server-key.pem",
+  "auditors": [
+    "agent-d11"
+  ],
+  "messages": [
+    {
+      "from": "agent-d12",
+      "to": "agent-d21",
+      "field": "budget.requested",
+      "values": [
+        90
+      ]
+    },
+    {
+      "from": "agent-d12",
+      "to": "agent-d21",
+      "field": "capacity.offered",
+      "values": [
+        90
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CoGame · 角色资料</title>
+<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/welcome/assets/legacy-cursor.css"><script type="module" src="/welcome/assets/legacy-cursor.js"></script>
+<h1>CoGame 角色资料工作台</h1><a href="/workbench">进入六区实验工作台</a> · <a href="/tasks">任务定义</a><section><label>角色凭证<input id="token" type="password"></label><button id="login">进入</button> <span id="who"></span></section>
+<main hidden><section><h2>1　说明并核对身份</h2><textarea id="desc" placeholder="例：我想了解规划1的年度支出和职责"></textarea>
+<button id="match">按说明查找候选</button><label>角色及归属<select id="target"></select></label><label>模拟时点<input type="date" id="when"></label>
+<div id="topics"></div><button id="confirm">确认身份并检索所选主题</button></section>
+<section><h2>2　添加资料</h2><p>选择上方角色，再预览资料。每份文档绑定一个支持字段，指标表逐行绑定。</p>
+<details open><summary>格式与有效示例</summary><ul>
+<li>URL：管理员目录中已授权的完整 HTTP(S) 地址，例如 https://example.org/report.html（格式示例）。</li>
+<li>PDF：可选取文字的报告，例如第 1 页“职责包括采购审批”。扫描件需先完成 OCR。</li>
+<li>DOCX：正文段落或表格，例如第 2 段“负责跨部门调度”。</li>
+<li>CSV：UTF-8 编码。XLSX：每张工作表首行为同一组列名，值列使用数字。两者示例：</li></ul>
+<pre>主体,指标,时期,值,单位,来源
+d11,年度总支出,2024,12000,元,年度报告第3页</pre></details>
+<label>文件<input type="file" id="file" accept=".pdf,.docx,.csv,.xlsx"></label><label>或授权 URL<input id="url" type="url"></label>
+<label>发布日期<input type="date" id="published"></label><label>适用期开始（可空）<input type="date" id="start"></label><label>结束（可空）<input type="date" id="end"></label>
+<label>主题<select id="topic"></select></label><label>支持字段<input id="field" value="职责"></label><label>证据类别<select id="kind"><option>直接事实</option><option>推算区间</option><option>用户假设</option><option>未知值</option></select></label>
+<label><span><input type="checkbox" id="share">向所有平台角色公开，默认仅自己可见</span></label>
+<button id="preview">预览并检查缺失项</button> <button id="save" disabled>确认导入</button></section></main>
+<section><h2>结果与原文定位</h2><pre id="out" aria-live="polite">请使用服务启动时分配的角色凭证。</pre></section>
+<script>
+const el=id=>document.getElementById(id)
+function output(v){
+ const lines=[]
+ if(v.role){
+   lines.push(v.role.entity.name+' · '+v.role.id+'　'+v.asOf,
+     '用户说明（假设）　'+(v.description.value||'未填写'),v.remote,
+     ...v.search.map(s=>s.source+'　'+s.result),
+     ...v.fields.map(f=>[f.field,f.period,f.unit,f.status].filter(Boolean).join('　')),
+     ...v.gaps.map(g=>g.field+' 未知，缺少：'+g.missing.join('、')),
+     '尚无证据的主题　'+(v.unknownTopics.join('、')||'无'))
+ }else if(v.cards){
+   lines.push(v.errors.length?'请修正后重新预览':'预览通过，可确认导入',...v.errors)
+ }else{el('out').textContent=typeof v==='string'?v:v.result;return}
+ if(v.extraction)lines.push('模型提取建议　'+JSON.stringify(v.extraction))
+ for(const c of v.evidence||v.cards){
+   lines.push('',c.field+'　'+c.kind+'　'+c.source+' · '+c.locator,c.quote,
+     '发布 '+c.published+'　适用 '+(c.start||'未注明')+' 至 '+(c.end||'未注明')+
+     '　可见 '+(c.access==='*'?'公开':c.access.join('、')),'提供方 '+(c.provider||'未记录')+'　来源版本 '+(c.sourceVersion||c.digest||'未知'),
+     c.url||c.path||'','证据 '+c.id)
+ }
+ el('out').textContent=lines.join('\n')
+}
+let roles=[], ticket=null
+const main=document.querySelector('main')
+function invalidate(){ticket=null;el('save').disabled=true}
+main.oninput=invalidate
+el('token').oninput=()=>{invalidate();main.hidden=true;output('请重新进入');el('who').textContent='';roles=[]
+ for(const k of ['desc','file','url','published','start','end'])el(k).value=''
+ el('field').value='职责';el('share').checked=false}
+async function api(path,data,credential=el('token').value){
+ if(credential!==el('token').value)throw Error('凭证已变更')
+ const res=await fetch('/'+path,{method:'POST',headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const result=await res.json();if(credential!==el('token').value)throw Error('凭证已变更');if(!res.ok)throw Error(result.error);return result
+}
+const ctx=()=>({target:el('target').value,when:el('when').value})
+function options(items){el('target').replaceChildren(...items.map(r=>new Option(r.entity.name+' · '+r.entity.id+' · '+r.agent+' · '+r.relations.filter(x=>['located','member'].includes(x.type)).map(x=>x.to).join('/'),r.agent)))}
+function action(id,fn){el(id).onclick=async()=>{try{await fn()}catch(e){output(e.message)}}}
+action('login',async()=>{const r=await api('roles',{}); roles=r.roles;options(roles);el('who').textContent=r.viewer;main.hidden=false;el('when').value=new Date().toLocaleDateString('sv-SE')
+ el('topics').replaceChildren();el('topic').replaceChildren()
+ for(const t of r.topics){const l=document.createElement('label'), c=document.createElement('input');c.type='checkbox';c.checked=true;c.value=t;l.append(c,t);el('topics').append(l);el('topic').add(new Option(t))}
+ output('选择角色、归属和模拟时点。')})
+action('match',()=>{invalidate();const s=el('desc').value;const found=roles.filter(r=>s.includes(r.entity.name)||s.includes(r.entity.id));options(found.length?found:roles);output(found.length?'请核对候选的稳定标识和归属':'没有匹配名称，请从完整名单选择')})
+action('confirm',async()=>output(await api('confirm',{...ctx(),description:el('desc').value,topics:[...el('topics').querySelectorAll(':checked')].map(c=>c.value)})))
+action('preview',async()=>{invalidate();const credential=el('token').value,f=el('file').files[0], p={...ctx(),public:el('share').checked}
+ for(const k of ['url','published','start','end','topic','field','kind'])p[k]=el(k).value
+ if(!p.url){if(!f||f.size>4000000)throw Error('请选择不超过 4 MB 的文件');p.filename=f.name;p.data=await new Promise((resolve,reject)=>{const rd=new FileReader();rd.onload=()=>resolve(rd.result.split(',')[1]);rd.onerror=reject;rd.readAsDataURL(f)})}
+ const r=await api('preview',p,credential);output(r);ticket=r.ticket;el('save').disabled=!ticket})
+action('save',async()=>{output(await api('import',{...ctx(),ticket}));invalidate()})
+</script></html>

@@ -1,0 +1,261 @@
+[
+  {
+    "observation": {
+      "actor": "agent-d21",
+      "round": 1,
+      "state": {
+        "period": 1
+      },
+      "completed": [],
+      "actions": [],
+      "exit": [
+        "撤回联合申请"
+      ],
+      "messages": [],
+      "beliefs": {},
+      "sent": [],
+      "notices": [],
+      "previousOutcome": null,
+      "balance": 20,
+      "proposal": {
+        "actions": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/actions",
+            "status": "待确认推断",
+            "value": {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "budget.approved",
+                  "value": 20
+                }
+              ],
+              "id": "respond",
+              "issuer": "r2",
+              "label": "审批联合项目拨款",
+              "observers": [
+                "agent-d11",
+                "agent-d21"
+              ],
+              "permission": "review"
+            },
+            "labelBasis": []
+          }
+        ],
+        "constraints": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/constraints",
+            "status": "待确认推断",
+            "value": {
+              "op": "<=",
+              "state": "budget.approved",
+              "value": 20
+            }
+          }
+        ],
+        "costs": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/costs",
+            "status": "待确认推断",
+            "value": {
+              "parameter": "unitCost"
+            }
+          }
+        ],
+        "exit": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/exit",
+            "status": "待确认推断",
+            "value": "撤回联合申请"
+          }
+        ],
+        "goals": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/goals",
+            "status": "待确认推断",
+            "value": {
+              "direction": "maximize",
+              "metric": "联合项目覆盖人数"
+            }
+          }
+        ],
+        "information": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/information",
+            "status": "待确认推断",
+            "value": "request"
+          }
+        ],
+        "partners": [],
+        "resources": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/resources",
+            "status": "待确认推断",
+            "value": {
+              "amount": 20,
+              "pool": "shared"
+            }
+          }
+        ]
+      },
+      "evidence": []
+    },
+    "choice": {
+      "type": "locked",
+      "actor": "agent-d21",
+      "action": "@pass",
+      "beliefs": {}
+    },
+    "outgoing": []
+  },
+  {
+    "observation": {
+      "actor": "agent-d21",
+      "round": 2,
+      "state": {
+        "period": 1,
+        "budget.requested": 30
+      },
+      "completed": [
+        "request"
+      ],
+      "actions": [
+        "respond"
+      ],
+      "exit": [
+        "撤回联合申请"
+      ],
+      "messages": [
+        {
+          "sender": "agent-d12",
+          "to": "agent-d21",
+          "field": "budget.requested",
+          "claim": 90,
+          "sentRound": 1
+        }
+      ],
+      "beliefs": {},
+      "sent": [],
+      "notices": [],
+      "previousOutcome": {
+        "action": "@pass",
+        "result": "accepted"
+      },
+      "balance": 20,
+      "proposal": {
+        "actions": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/actions",
+            "status": "待确认推断",
+            "value": {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "budget.approved",
+                  "value": 20
+                }
+              ],
+              "id": "respond",
+              "issuer": "r2",
+              "label": "审批联合项目拨款",
+              "observers": [
+                "agent-d11",
+                "agent-d21"
+              ],
+              "permission": "review"
+            },
+            "labelBasis": []
+          }
+        ],
+        "constraints": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/constraints",
+            "status": "待确认推断",
+            "value": {
+              "op": "<=",
+              "state": "budget.approved",
+              "value": 20
+            }
+          }
+        ],
+        "costs": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/costs",
+            "status": "待确认推断",
+            "value": {
+              "parameter": "unitCost"
+            }
+          }
+        ],
+        "exit": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/exit",
+            "status": "待确认推断",
+            "value": "撤回联合申请"
+          }
+        ],
+        "goals": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/goals",
+            "status": "待确认推断",
+            "value": {
+              "direction": "maximize",
+              "metric": "联合项目覆盖人数"
+            }
+          }
+        ],
+        "information": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/information",
+            "status": "待确认推断",
+            "value": "request"
+          }
+        ],
+        "partners": [],
+        "resources": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/resources",
+            "status": "待确认推断",
+            "value": {
+              "amount": 20,
+              "pool": "shared"
+            }
+          }
+        ]
+      },
+      "evidence": []
+    },
+    "choice": {
+      "type": "locked",
+      "actor": "agent-d21",
+      "action": "respond",
+      "beliefs": {
+        "budget.requested": {
+          "estimate": 90,
+          "source": "agent-d12"
+        }
+      }
+    },
+    "outgoing": []
+  }
+]

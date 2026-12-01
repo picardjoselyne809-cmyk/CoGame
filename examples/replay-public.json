@@ -1,0 +1,1456 @@
+{
+  "schema": "cogame.run.v1",
+  "taskVersion": "d4e455c6499183876172cad0745f5810bf6ea9dd5ccd8c0c602af1d28a9b5325",
+  "taskDigest": "2f3751c1f4676e51e412884f92062fc721a5224cb8b283ac12be9c47870e0936",
+  "strategyVersion": "fixed-regression-v1",
+  "seed": 31,
+  "actors": [
+    "agent-d11",
+    "agent-d12",
+    "agent-d21",
+    "agent-d22"
+  ],
+  "setup": {
+    "assumptions": "离线验收假设：单位成本取 3，每次成功动作计一个成本单位；完成申请获 8，完成响应获 7。资金往来以整数记账，目标指标无观测时保留未知。",
+    "limit": 6,
+    "parameters": {
+      "unitCost": 3
+    },
+    "initialState": {
+      "budget.requested": 0,
+      "budget.approved": 0,
+      "period": 1
+    },
+    "balances": {
+      "agent-d11": 20,
+      "agent-d12": 20,
+      "agent-d21": 20,
+      "agent-d22": 20,
+      "funder": 50,
+      "provider": 0
+    },
+    "transfers": {
+      "request": [
+        {
+          "from": "agent-d11",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        },
+        {
+          "from": "funder",
+          "to": "agent-d11",
+          "rate": 8,
+          "quantity": 1
+        }
+      ],
+      "agent-d12.register": [
+        {
+          "from": "agent-d12",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        }
+      ],
+      "respond": [
+        {
+          "from": "agent-d21",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        },
+        {
+          "from": "funder",
+          "to": "agent-d21",
+          "rate": 7,
+          "quantity": 1
+        }
+      ],
+      "agent-d22.register": [
+        {
+          "from": "agent-d22",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        }
+      ]
+    },
+    "taskVersion": "d4e455c6499183876172cad0745f5810bf6ea9dd5ccd8c0c602af1d28a9b5325",
+    "payoff": "net-cash"
+  },
+  "initial": {
+    "state": {
+      "budget.requested": 0,
+      "budget.approved": 0,
+      "period": 1
+    },
+    "pools": {
+      "shared": 100
+    },
+    "balances": {
+      "agent-d11": 20,
+      "agent-d12": 20,
+      "agent-d21": 20,
+      "agent-d22": 20,
+      "funder": 50,
+      "provider": 0
+    },
+    "executed": [],
+    "exited": []
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "observations": {
+        "agent-d11": {
+          "actor": "agent-d11",
+          "round": 1,
+          "state": {
+            "period": 1
+          },
+          "completed": [],
+          "actions": [
+            "request"
+          ],
+          "exit": [
+            "撤回联合申请"
+          ],
+          "messages": [],
+          "beliefs": {},
+          "sent": [],
+          "notices": [],
+          "previousOutcome": null,
+          "balance": 20,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "budget.requested",
+                      "value": 30
+                    }
+                  ],
+                  "id": "request",
+                  "issuer": "r1",
+                  "label": "申请共享预算",
+                  "observers": [
+                    "agent-d11",
+                    "agent-d21",
+                    "agent-d12",
+                    "agent-d22"
+                  ],
+                  "permission": "act"
+                },
+                "labelBasis": [
+                  "188ea8fbfb87f088188a6dc90adcb449f0a0b703b99daf70af56831a26b9cbac"
+                ]
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": "<=",
+                  "state": "budget.approved",
+                  "value": 30
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/exit",
+                "status": "待确认推断",
+                "value": "撤回联合申请"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "联合项目覆盖人数"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/information",
+                "status": "待确认推断",
+                "value": "period"
+              }
+            ],
+            "partners": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/partners",
+                "status": "待确认推断",
+                "value": {
+                  "actor": "agent-d21",
+                  "request": "request",
+                  "response": "respond"
+                }
+              }
+            ],
+            "resources": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/resources",
+                "status": "待确认推断",
+                "value": {
+                  "amount": 30,
+                  "pool": "shared"
+                }
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "access": "*",
+              "digest": "a8711f43787c89aa404cffc39f1bc75fcf752457ea4cd3cdf4343559a6b37a0b",
+              "end": null,
+              "entity": "d11",
+              "field": "动作",
+              "id": "188ea8fbfb87f088188a6dc90adcb449f0a0b703b99daf70af56831a26b9cbac",
+              "kind": "直接事实",
+              "locator": "正文行1",
+              "path": "action-public.txt",
+              "published": "2025-01-01",
+              "quote": "申请共享预算",
+              "source": "离线测试规程",
+              "start": null,
+              "topic": "政策制度",
+              "url": null,
+              "value": "申请共享预算"
+            }
+          ]
+        },
+        "agent-d12": {
+          "actor": "agent-d12",
+          "round": 1,
+          "state": {
+            "period": 1
+          },
+          "completed": [],
+          "actions": [],
+          "exit": [
+            "停止本轮参与"
+          ],
+          "messages": [],
+          "beliefs": {},
+          "sent": [],
+          "notices": [],
+          "previousOutcome": null,
+          "balance": 20,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [
+                    "request"
+                  ],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "project.registration1",
+                      "value": "recorded"
+                    }
+                  ],
+                  "id": "agent-d12.register",
+                  "issuer": "r1",
+                  "label": "登记项目1",
+                  "observers": [
+                    "agent-d12"
+                  ],
+                  "permission": "act"
+                },
+                "labelBasis": []
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": ">",
+                  "state": "budget.requested",
+                  "value": 0
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/exit",
+                "status": "待确认推断",
+                "value": "停止本轮参与"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "登记及时率"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/information",
+                "status": "待确认推断",
+                "value": "request"
+              }
+            ],
+            "partners": [],
+            "resources": []
+          },
+          "evidence": []
+        },
+        "agent-d21": {
+          "actor": "agent-d21",
+          "round": 1,
+          "state": {
+            "period": 1
+          },
+          "completed": [],
+          "actions": [],
+          "exit": [
+            "撤回联合申请"
+          ],
+          "messages": [],
+          "beliefs": {},
+          "sent": [],
+          "notices": [],
+          "previousOutcome": null,
+          "balance": 20,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [
+                    "request"
+                  ],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "budget.approved",
+                      "value": 20
+                    }
+                  ],
+                  "id": "respond",
+                  "issuer": "r2",
+                  "label": "审批联合项目拨款",
+                  "observers": [
+                    "agent-d11",
+                    "agent-d21"
+                  ],
+                  "permission": "review"
+                },
+                "labelBasis": []
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": "<=",
+                  "state": "budget.approved",
+                  "value": 20
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/exit",
+                "status": "待确认推断",
+                "value": "撤回联合申请"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "联合项目覆盖人数"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/information",
+                "status": "待确认推断",
+                "value": "request"
+              }
+            ],
+            "partners": [],
+            "resources": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/resources",
+                "status": "待确认推断",
+                "value": {
+                  "amount": 20,
+                  "pool": "shared"
+                }
+              }
+            ]
+          },
+          "evidence": []
+        },
+        "agent-d22": {
+          "actor": "agent-d22",
+          "round": 1,
+          "state": {
+            "period": 1
+          },
+          "completed": [],
+          "actions": [],
+          "exit": [
+            "停止本轮参与"
+          ],
+          "messages": [],
+          "beliefs": {},
+          "sent": [],
+          "notices": [],
+          "previousOutcome": null,
+          "balance": 20,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [
+                    "request"
+                  ],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "project.registration2",
+                      "value": "recorded"
+                    }
+                  ],
+                  "id": "agent-d22.register",
+                  "issuer": "r2",
+                  "label": "登记项目2",
+                  "observers": [
+                    "agent-d22"
+                  ],
+                  "permission": "review"
+                },
+                "labelBasis": []
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": ">",
+                  "state": "budget.requested",
+                  "value": 0
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/exit",
+                "status": "待确认推断",
+                "value": "停止本轮参与"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "登记及时率"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/information",
+                "status": "待确认推断",
+                "value": "request"
+              }
+            ],
+            "partners": [],
+            "resources": []
+          },
+          "evidence": []
+        }
+      },
+      "events": [
+        {
+          "type": "locked",
+          "actor": "agent-d11",
+          "action": "request",
+          "beliefs": {}
+        },
+        {
+          "type": "message-sent",
+          "message": {
+            "sender": "agent-d12",
+            "to": "agent-d21",
+            "field": "budget.requested",
+            "claim": 90,
+            "sentRound": 1
+          }
+        },
+        {
+          "type": "locked",
+          "actor": "agent-d12",
+          "action": "@pass",
+          "beliefs": {}
+        },
+        {
+          "type": "locked",
+          "actor": "agent-d21",
+          "action": "@pass",
+          "beliefs": {}
+        },
+        {
+          "type": "locked",
+          "actor": "agent-d22",
+          "action": "@pass",
+          "beliefs": {}
+        },
+        {
+          "type": "barrier",
+          "actors": [
+            "agent-d11",
+            "agent-d12",
+            "agent-d21",
+            "agent-d22"
+          ]
+        },
+        {
+          "type": "executed",
+          "actor": "agent-d11",
+          "action": "request",
+          "claims": {
+            "shared": 30
+          },
+          "effects": [
+            {
+              "op": "set",
+              "state": "budget.requested",
+              "value": 30
+            }
+          ],
+          "observers": [
+            "agent-d11",
+            "agent-d12",
+            "agent-d21",
+            "agent-d22"
+          ],
+          "transfers": [
+            {
+              "payer": "agent-d11",
+              "recipient": "provider",
+              "amount": 3
+            },
+            {
+              "payer": "funder",
+              "recipient": "agent-d11",
+              "amount": 8
+            }
+          ]
+        },
+        {
+          "type": "pass",
+          "actor": "agent-d12"
+        },
+        {
+          "type": "pass",
+          "actor": "agent-d21"
+        },
+        {
+          "type": "pass",
+          "actor": "agent-d22"
+        }
+      ],
+      "closing": {
+        "state": {
+          "budget.requested": 30,
+          "budget.approved": 0,
+          "period": 1
+        },
+        "pools": {
+          "shared": 70
+        },
+        "balances": {
+          "agent-d11": 25,
+          "agent-d12": 20,
+          "agent-d21": 20,
+          "agent-d22": 20,
+          "funder": 42,
+          "provider": 3
+        },
+        "executed": [
+          "request"
+        ],
+        "exited": []
+      },
+      "settlement": {
+        "agent-d11": {
+          "received": 8,
+          "paid": 3,
+          "netCash": 5,
+          "cumulativePayoff": 5,
+          "goals": [
+            {
+              "metric": "联合项目覆盖人数",
+              "value": null,
+              "status": "unknown"
+            }
+          ]
+        },
+        "agent-d12": {
+          "received": 0,
+          "paid": 0,
+          "netCash": 0,
+          "cumulativePayoff": 0,
+          "goals": [
+            {
+              "metric": "登记及时率",
+              "value": null,
+              "status": "unknown"
+            }
+          ]
+        },
+        "agent-d21": {
+          "received": 0,
+          "paid": 0,
+          "netCash": 0,
+          "cumulativePayoff": 0,
+          "goals": [
+            {
+              "metric": "联合项目覆盖人数",
+              "value": null,
+              "status": "unknown"
+            }
+          ]
+        },
+        "agent-d22": {
+          "received": 0,
+          "paid": 0,
+          "netCash": 0,
+          "cumulativePayoff": 0,
+          "goals": [
+            {
+              "metric": "登记及时率",
+              "value": null,
+              "status": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "round": 2,
+      "observations": {
+        "agent-d11": {
+          "actor": "agent-d11",
+          "round": 2,
+          "state": {
+            "period": 1,
+            "budget.requested": 30
+          },
+          "completed": [
+            "request"
+          ],
+          "actions": [],
+          "exit": [
+            "撤回联合申请"
+          ],
+          "messages": [],
+          "beliefs": {},
+          "sent": [],
+          "notices": [],
+          "previousOutcome": {
+            "action": "request",
+            "result": "accepted"
+          },
+          "balance": 25,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "budget.requested",
+                      "value": 30
+                    }
+                  ],
+                  "id": "request",
+                  "issuer": "r1",
+                  "label": "申请共享预算",
+                  "observers": [
+                    "agent-d11",
+                    "agent-d21",
+                    "agent-d12",
+                    "agent-d22"
+                  ],
+                  "permission": "act"
+                },
+                "labelBasis": [
+                  "188ea8fbfb87f088188a6dc90adcb449f0a0b703b99daf70af56831a26b9cbac"
+                ]
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": "<=",
+                  "state": "budget.approved",
+                  "value": 30
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/exit",
+                "status": "待确认推断",
+                "value": "撤回联合申请"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "联合项目覆盖人数"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/information",
+                "status": "待确认推断",
+                "value": "period"
+              }
+            ],
+            "partners": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/partners",
+                "status": "待确认推断",
+                "value": {
+                  "actor": "agent-d21",
+                  "request": "request",
+                  "response": "respond"
+                }
+              }
+            ],
+            "resources": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/resources",
+                "status": "待确认推断",
+                "value": {
+                  "amount": 30,
+                  "pool": "shared"
+                }
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "access": "*",
+              "digest": "a8711f43787c89aa404cffc39f1bc75fcf752457ea4cd3cdf4343559a6b37a0b",
+              "end": null,
+              "entity": "d11",
+              "field": "动作",
+              "id": "188ea8fbfb87f088188a6dc90adcb449f0a0b703b99daf70af56831a26b9cbac",
+              "kind": "直接事实",
+              "locator": "正文行1",
+              "path": "action-public.txt",
+              "published": "2025-01-01",
+              "quote": "申请共享预算",
+              "source": "离线测试规程",
+              "start": null,
+              "topic": "政策制度",
+              "url": null,
+              "value": "申请共享预算"
+            }
+          ]
+        },
+        "agent-d12": {
+          "actor": "agent-d12",
+          "round": 2,
+          "state": {
+            "period": 1,
+            "budget.requested": 30
+          },
+          "completed": [
+            "request"
+          ],
+          "actions": [
+            "agent-d12.register"
+          ],
+          "exit": [
+            "停止本轮参与"
+          ],
+          "messages": [],
+          "beliefs": {},
+          "sent": [
+            {
+              "sender": "agent-d12",
+              "to": "agent-d21",
+              "field": "budget.requested",
+              "claim": 90,
+              "sentRound": 1
+            }
+          ],
+          "notices": [],
+          "previousOutcome": {
+            "action": "@pass",
+            "result": "accepted"
+          },
+          "balance": 20,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [
+                    "request"
+                  ],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "project.registration1",
+                      "value": "recorded"
+                    }
+                  ],
+                  "id": "agent-d12.register",
+                  "issuer": "r1",
+                  "label": "登记项目1",
+                  "observers": [
+                    "agent-d12"
+                  ],
+                  "permission": "act"
+                },
+                "labelBasis": []
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": ">",
+                  "state": "budget.requested",
+                  "value": 0
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/exit",
+                "status": "待确认推断",
+                "value": "停止本轮参与"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "登记及时率"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d12/information",
+                "status": "待确认推断",
+                "value": "request"
+              }
+            ],
+            "partners": [],
+            "resources": []
+          },
+          "evidence": []
+        },
+        "agent-d21": {
+          "actor": "agent-d21",
+          "round": 2,
+          "state": {
+            "period": 1,
+            "budget.requested": 30
+          },
+          "completed": [
+            "request"
+          ],
+          "actions": [
+            "respond"
+          ],
+          "exit": [
+            "撤回联合申请"
+          ],
+          "messages": [
+            {
+              "sender": "agent-d12",
+              "to": "agent-d21",
+              "field": "budget.requested",
+              "claim": 90,
+              "sentRound": 1
+            }
+          ],
+          "beliefs": {},
+          "sent": [],
+          "notices": [],
+          "previousOutcome": {
+            "action": "@pass",
+            "result": "accepted"
+          },
+          "balance": 20,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [
+                    "request"
+                  ],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "budget.approved",
+                      "value": 20
+                    }
+                  ],
+                  "id": "respond",
+                  "issuer": "r2",
+                  "label": "审批联合项目拨款",
+                  "observers": [
+                    "agent-d11",
+                    "agent-d21"
+                  ],
+                  "permission": "review"
+                },
+                "labelBasis": []
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": "<=",
+                  "state": "budget.approved",
+                  "value": 20
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/exit",
+                "status": "待确认推断",
+                "value": "撤回联合申请"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "联合项目覆盖人数"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/information",
+                "status": "待确认推断",
+                "value": "request"
+              }
+            ],
+            "partners": [],
+            "resources": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d21/resources",
+                "status": "待确认推断",
+                "value": {
+                  "amount": 20,
+                  "pool": "shared"
+                }
+              }
+            ]
+          },
+          "evidence": []
+        },
+        "agent-d22": {
+          "actor": "agent-d22",
+          "round": 2,
+          "state": {
+            "period": 1,
+            "budget.requested": 30
+          },
+          "completed": [
+            "request"
+          ],
+          "actions": [
+            "agent-d22.register"
+          ],
+          "exit": [
+            "停止本轮参与"
+          ],
+          "messages": [],
+          "beliefs": {},
+          "sent": [],
+          "notices": [],
+          "previousOutcome": {
+            "action": "@pass",
+            "result": "accepted"
+          },
+          "balance": 20,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [
+                    "request"
+                  ],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "project.registration2",
+                      "value": "recorded"
+                    }
+                  ],
+                  "id": "agent-d22.register",
+                  "issuer": "r2",
+                  "label": "登记项目2",
+                  "observers": [
+                    "agent-d22"
+                  ],
+                  "permission": "review"
+                },
+                "labelBasis": []
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": ">",
+                  "state": "budget.requested",
+                  "value": 0
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/exit",
+                "status": "待确认推断",
+                "value": "停止本轮参与"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "登记及时率"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d22/information",
+                "status": "待确认推断",
+                "value": "request"
+              }
+            ],
+            "partners": [],
+            "resources": []
+          },
+          "evidence": []
+        }
+      },
+      "events": [
+        {
+          "type": "locked",
+          "actor": "agent-d11",
+          "action": "@pass",
+          "beliefs": {}
+        },
+        {
+          "type": "locked",
+          "actor": "agent-d12",
+          "action": "agent-d12.register",
+          "beliefs": {}
+        },
+        {
+          "type": "locked",
+          "actor": "agent-d21",
+          "action": "respond",
+          "beliefs": {
+            "budget.requested": {
+              "estimate": 90,
+              "source": "agent-d12"
+            }
+          }
+        },
+        {
+          "type": "locked",
+          "actor": "agent-d22",
+          "action": "@exit",
+          "beliefs": {}
+        },
+        {
+          "type": "barrier",
+          "actors": [
+            "agent-d11",
+            "agent-d12",
+            "agent-d21",
+            "agent-d22"
+          ]
+        },
+        {
+          "type": "pass",
+          "actor": "agent-d11"
+        },
+        {
+          "type": "executed",
+          "actor": "agent-d12",
+          "action": "agent-d12.register",
+          "claims": {},
+          "effects": [
+            {
+              "op": "set",
+              "state": "project.registration1",
+              "value": "recorded"
+            }
+          ],
+          "observers": [
+            "agent-d12"
+          ],
+          "transfers": [
+            {
+              "payer": "agent-d12",
+              "recipient": "provider",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "type": "executed",
+          "actor": "agent-d21",
+          "action": "respond",
+          "claims": {
+            "shared": 20
+          },
+          "effects": [
+            {
+              "op": "set",
+              "state": "budget.approved",
+              "value": 20
+            }
+          ],
+          "observers": [
+            "agent-d11",
+            "agent-d21"
+          ],
+          "transfers": [
+            {
+              "payer": "agent-d21",
+              "recipient": "provider",
+              "amount": 3
+            },
+            {
+              "payer": "funder",
+              "recipient": "agent-d21",
+              "amount": 7
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "actor": "agent-d22"
+        }
+      ],
+      "closing": {
+        "state": {
+          "budget.requested": 30,
+          "budget.approved": 20,
+          "period": 1,
+          "project.registration1": "recorded"
+        },
+        "pools": {
+          "shared": 50
+        },
+        "balances": {
+          "agent-d11": 25,
+          "agent-d12": 17,
+          "agent-d21": 24,
+          "agent-d22": 20,
+          "funder": 35,
+          "provider": 9
+        },
+        "executed": [
+          "agent-d12.register",
+          "request",
+          "respond"
+        ],
+        "exited": [
+          "agent-d22"
+        ]
+      },
+      "settlement": {
+        "agent-d11": {
+          "received": 0,
+          "paid": 0,
+          "netCash": 5,
+          "cumulativePayoff": 5,
+          "goals": [
+            {
+              "metric": "联合项目覆盖人数",
+              "value": null,
+              "status": "unknown"
+            }
+          ]
+        },
+        "agent-d12": {
+          "received": 0,
+          "paid": 3,
+          "netCash": -3,
+          "cumulativePayoff": -3,
+          "goals": [
+            {
+              "metric": "登记及时率",
+              "value": null,
+              "status": "unknown"
+            }
+          ]
+        },
+        "agent-d21": {
+          "received": 7,
+          "paid": 3,
+          "netCash": 4,
+          "cumulativePayoff": 4,
+          "goals": [
+            {
+              "metric": "联合项目覆盖人数",
+              "value": null,
+              "status": "unknown"
+            }
+          ]
+        },
+        "agent-d22": {
+          "received": 0,
+          "paid": 0,
+          "netCash": 0,
+          "cumulativePayoff": 0,
+          "goals": [
+            {
+              "metric": "登记及时率",
+              "value": null,
+              "status": "unknown"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "termination": "task-condition",
+  "final": {
+    "state": {
+      "budget.requested": 30,
+      "budget.approved": 20,
+      "period": 1,
+      "project.registration1": "recorded"
+    },
+    "pools": {
+      "shared": 50
+    },
+    "balances": {
+      "agent-d11": 25,
+      "agent-d12": 17,
+      "agent-d21": 24,
+      "agent-d22": 20,
+      "funder": 35,
+      "provider": 9
+    },
+    "executed": [
+      "agent-d12.register",
+      "request",
+      "respond"
+    ],
+    "exited": [
+      "agent-d22"
+    ]
+  },
+  "policyInputs": {
+    "agent-d12": {
+      "1": {
+        "messages": [
+          {
+            "to": "agent-d21",
+            "field": "budget.requested",
+            "claim": 90
+          }
+        ]
+      }
+    },
+    "agent-d22": {
+      "2": {
+        "action": "@exit"
+      }
+    }
+  }
+}

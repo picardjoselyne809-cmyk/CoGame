@@ -1,0 +1,7 @@
+{
+  "webResearch": {
+    "provider": "brave",
+    "apiKeyEnv": "BRAVE_SEARCH_API_KEY",
+    "allowedDomains": ["gov.cn"]
+  }
+}

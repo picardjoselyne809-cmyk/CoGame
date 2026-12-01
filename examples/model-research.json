@@ -1,0 +1,10 @@
+{
+  "research": {
+    "enabled": false,
+    "service": {
+      "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+      "model": "research-model",
+      "keyEnv": "COGAME_RESEARCH_MODEL_API_KEY"
+    }
+  }
+}

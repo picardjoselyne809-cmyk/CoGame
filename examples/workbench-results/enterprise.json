@@ -1,0 +1,2624 @@
+{
+  "scenario": "enterprise",
+  "label": "产能承诺补贴",
+  "method": {
+    "method": null,
+    "status": "unsupported",
+    "reason": "依赖图同时含顺序和并行决策，需要支持多阶段同时行动子博弈",
+    "missing": [
+      "payoffKnowledge",
+      "typeKnowledge",
+      "agreements",
+      "coalitional"
+    ],
+    "objective": null,
+    "limits": {
+      "players": 8,
+      "actionsPerPlayer": 8,
+      "typesPerPlayer": 4,
+      "payoffRows": 4096,
+      "strategyProfiles": 32768,
+      "deviationWork": 1000000,
+      "treeNodes": 2048,
+      "treeDepth": 64
+    },
+    "criterion": "精确有理数；仅当单方偏离增益严格大于 0 时排除，容差为 0。",
+    "taskVersion": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+    "meaning": "尚无均衡结论。",
+    "structure": {
+      "players": [
+        "agent-d11",
+        "agent-d12",
+        "agent-d21",
+        "agent-d22"
+      ],
+      "playerCount": 4,
+      "actions": {
+        "agent-d11": [
+          "request",
+          "@pass",
+          "@exit"
+        ],
+        "agent-d12": [
+          "agent-d12.register",
+          "@pass",
+          "@exit"
+        ],
+        "agent-d21": [
+          "respond",
+          "@pass",
+          "@exit"
+        ],
+        "agent-d22": [
+          "agent-d22.register",
+          "@pass",
+          "@exit"
+        ]
+      },
+      "order": "hybrid",
+      "historyVisibility": "public",
+      "actionDisclosure": "restricted",
+      "payoffKnowledge": null,
+      "typeKnowledge": null,
+      "commonPayoffRule": null,
+      "commonPrior": null,
+      "rounds": null,
+      "multiRound": true,
+      "agreements": null,
+      "coalitional": null,
+      "jointActionCount": 81
+    }
+  },
+  "impact": {
+    "changes": [
+      {
+        "field": "payment",
+        "before": 7,
+        "after": 9
+      }
+    ],
+    "affected": [
+      "重新结算 funder 向 agent-d21 支付的动作奖励及双方净收益。"
+    ],
+    "method": {
+      "method": null,
+      "status": "unsupported",
+      "reason": "依赖图同时含顺序和并行决策，需要支持多阶段同时行动子博弈",
+      "missing": [
+        "payoffKnowledge",
+        "typeKnowledge",
+        "agreements",
+        "coalitional"
+      ],
+      "objective": null,
+      "limits": {
+        "players": 8,
+        "actionsPerPlayer": 8,
+        "typesPerPlayer": 4,
+        "payoffRows": 4096,
+        "strategyProfiles": 32768,
+        "deviationWork": 1000000,
+        "treeNodes": 2048,
+        "treeDepth": 64
+      },
+      "criterion": "精确有理数；仅当单方偏离增益严格大于 0 时排除，容差为 0。",
+      "taskVersion": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+      "meaning": "尚无均衡结论。",
+      "structure": {
+        "players": [
+          "agent-d11",
+          "agent-d12",
+          "agent-d21",
+          "agent-d22"
+        ],
+        "playerCount": 4,
+        "actions": {
+          "agent-d11": [
+            "request",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d12": [
+            "agent-d12.register",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d21": [
+            "respond",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d22": [
+            "agent-d22.register",
+            "@pass",
+            "@exit"
+          ]
+        },
+        "order": "hybrid",
+        "historyVisibility": "public",
+        "actionDisclosure": "restricted",
+        "payoffKnowledge": null,
+        "typeKnowledge": null,
+        "commonPayoffRule": null,
+        "commonPrior": null,
+        "rounds": null,
+        "multiRound": true,
+        "agreements": null,
+        "coalitional": null,
+        "jointActionCount": 81
+      }
+    },
+    "beforeMethod": {
+      "method": null,
+      "status": "unsupported",
+      "reason": "依赖图同时含顺序和并行决策，需要支持多阶段同时行动子博弈",
+      "missing": [
+        "payoffKnowledge",
+        "typeKnowledge",
+        "agreements",
+        "coalitional"
+      ],
+      "objective": null,
+      "limits": {
+        "players": 8,
+        "actionsPerPlayer": 8,
+        "typesPerPlayer": 4,
+        "payoffRows": 4096,
+        "strategyProfiles": 32768,
+        "deviationWork": 1000000,
+        "treeNodes": 2048,
+        "treeDepth": 64
+      },
+      "criterion": "精确有理数；仅当单方偏离增益严格大于 0 时排除，容差为 0。",
+      "taskVersion": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+      "meaning": "尚无均衡结论。",
+      "structure": {
+        "players": [
+          "agent-d11",
+          "agent-d12",
+          "agent-d21",
+          "agent-d22"
+        ],
+        "playerCount": 4,
+        "actions": {
+          "agent-d11": [
+            "request",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d12": [
+            "agent-d12.register",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d21": [
+            "respond",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d22": [
+            "agent-d22.register",
+            "@pass",
+            "@exit"
+          ]
+        },
+        "order": "hybrid",
+        "historyVisibility": "public",
+        "actionDisclosure": "restricted",
+        "payoffKnowledge": null,
+        "typeKnowledge": null,
+        "commonPayoffRule": null,
+        "commonPrior": null,
+        "rounds": null,
+        "multiRound": true,
+        "agreements": null,
+        "coalitional": null,
+        "jointActionCount": 81
+      }
+    },
+    "taskChanges": [],
+    "result": "变更后的收支、退出和终局需要重新运行。历史记录继续绑定原条件。"
+  },
+  "compare": {
+    "leftRun": "15c533dcc3b949f1b09922939994c78a",
+    "rightRun": "5e4aad0a803548c98ad3be0335b6f987",
+    "conditions": [
+      {
+        "field": "payment",
+        "before": 7,
+        "after": 9
+      }
+    ],
+    "taskChanges": [],
+    "participants": [
+      {
+        "actor": "agent-d11",
+        "left": {
+          "actor": "agent-d11",
+          "name": "供应1",
+          "paid": 3,
+          "received": 8,
+          "payoff": 5,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        "right": {
+          "actor": "agent-d11",
+          "name": "供应1",
+          "paid": 3,
+          "received": 8,
+          "payoff": 5,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "actor": "agent-d12",
+        "left": {
+          "actor": "agent-d12",
+          "name": "销售1",
+          "paid": 3,
+          "received": 0,
+          "payoff": -3,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        "right": {
+          "actor": "agent-d12",
+          "name": "销售1",
+          "paid": 3,
+          "received": 0,
+          "payoff": -3,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "actor": "agent-d21",
+        "left": {
+          "actor": "agent-d21",
+          "name": "供应2",
+          "paid": 3,
+          "received": 7,
+          "payoff": 4,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        "right": {
+          "actor": "agent-d21",
+          "name": "供应2",
+          "paid": 3,
+          "received": 9,
+          "payoff": 6,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "actor": "agent-d22",
+        "left": {
+          "actor": "agent-d22",
+          "name": "销售2",
+          "paid": 0,
+          "received": 0,
+          "payoff": 0,
+          "exited": true,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        "right": {
+          "actor": "agent-d22",
+          "name": "销售2",
+          "paid": 0,
+          "received": 0,
+          "payoff": 0,
+          "exited": true,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      }
+    ],
+    "uncertainty": [
+      {
+        "unitCost": {
+          "range": [
+            2,
+            5
+          ],
+          "status": "用户假设",
+          "unit": "元/件",
+          "value": null,
+          "handling": "interval"
+        }
+      },
+      {
+        "unitCost": {
+          "range": [
+            2,
+            5
+          ],
+          "status": "用户假设",
+          "unit": "元/件",
+          "value": null,
+          "handling": "interval"
+        }
+      }
+    ]
+  },
+  "mechanism": {
+    "run": "5e4aad0a803548c98ad3be0335b6f987",
+    "seed": 31,
+    "method": "pure-nash",
+    "profilesPerRate": 16,
+    "rows": [
+      {
+        "x": "7",
+        "pruned": null,
+        "budgetExcess": "0",
+        "commitment": "7",
+        "equilibriumCount": 1,
+        "selected": {
+          "highest-objective": {
+            "actions": [
+              "participate",
+              "exit",
+              "participate",
+              "exit"
+            ],
+            "payoffs": {
+              "agent-d11": "5",
+              "agent-d12": "0",
+              "agent-d21": "4",
+              "agent-d22": "0"
+            },
+            "payments": {
+              "agent-d11": "0",
+              "agent-d12": "0",
+              "agent-d21": "7",
+              "agent-d22": "0"
+            },
+            "objective": "8",
+            "cooperation": false,
+            "exitShortfalls": {
+              "agent-d11": "0",
+              "agent-d12": "0",
+              "agent-d21": "0",
+              "agent-d22": "0"
+            },
+            "feasible": false
+          },
+          "lowest-objective": {
+            "actions": [
+              "participate",
+              "exit",
+              "participate",
+              "exit"
+            ],
+            "payoffs": {
+              "agent-d11": "5",
+              "agent-d12": "0",
+              "agent-d21": "4",
+              "agent-d22": "0"
+            },
+            "payments": {
+              "agent-d11": "0",
+              "agent-d12": "0",
+              "agent-d21": "7",
+              "agent-d22": "0"
+            },
+            "objective": "8",
+            "cooperation": false,
+            "exitShortfalls": {
+              "agent-d11": "0",
+              "agent-d12": "0",
+              "agent-d21": "0",
+              "agent-d22": "0"
+            },
+            "feasible": false
+          }
+        }
+      },
+      {
+        "x": "9",
+        "pruned": null,
+        "budgetExcess": "0",
+        "commitment": "9",
+        "equilibriumCount": 1,
+        "selected": {
+          "highest-objective": {
+            "actions": [
+              "participate",
+              "exit",
+              "participate",
+              "exit"
+            ],
+            "payoffs": {
+              "agent-d11": "5",
+              "agent-d12": "0",
+              "agent-d21": "6",
+              "agent-d22": "0"
+            },
+            "payments": {
+              "agent-d11": "0",
+              "agent-d12": "0",
+              "agent-d21": "9",
+              "agent-d22": "0"
+            },
+            "objective": "6",
+            "cooperation": false,
+            "exitShortfalls": {
+              "agent-d11": "0",
+              "agent-d12": "0",
+              "agent-d21": "0",
+              "agent-d22": "0"
+            },
+            "feasible": false
+          },
+          "lowest-objective": {
+            "actions": [
+              "participate",
+              "exit",
+              "participate",
+              "exit"
+            ],
+            "payoffs": {
+              "agent-d11": "5",
+              "agent-d12": "0",
+              "agent-d21": "6",
+              "agent-d22": "0"
+            },
+            "payments": {
+              "agent-d11": "0",
+              "agent-d12": "0",
+              "agent-d21": "9",
+              "agent-d22": "0"
+            },
+            "objective": "6",
+            "cooperation": false,
+            "exitShortfalls": {
+              "agent-d11": "0",
+              "agent-d12": "0",
+              "agent-d21": "0",
+              "agent-d22": "0"
+            },
+            "feasible": false
+          }
+        }
+      }
+    ],
+    "meaning": "条件基准：各方在运行前选择参与或立即退出。逐组合运行原环境，再比较纯策略均衡；同一种子，不代表原动态博弈的均衡或退出概率。"
+  },
+  "summary": {
+    "run": "5e4aad0a803548c98ad3be0335b6f987",
+    "termination": "task-condition",
+    "rounds": 2,
+    "conditions": {
+      "version": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+      "brief": "事业群如何报价并协商有限产能？",
+      "asOf": "2025-06-01",
+      "seed": 31,
+      "strategy": "fixed-regression-v1",
+      "preset": "enterprise",
+      "payment": 9,
+      "paymentRule": {
+        "action": "respond",
+        "label": "产能承诺补贴",
+        "payer": "funder",
+        "recipient": "agent-d21"
+      },
+      "parameters": {
+        "unitCost": 3
+      }
+    },
+    "participants": [
+      {
+        "actor": "agent-d11",
+        "name": "供应1",
+        "paid": 3,
+        "received": 8,
+        "payoff": 5,
+        "exited": false,
+        "willingness": "未估计（固定策略）",
+        "uncertainCosts": {
+          "unitCost": [
+            2,
+            5
+          ]
+        },
+        "goals": [
+          {
+            "metric": "按期交付件数",
+            "status": "unknown",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actor": "agent-d12",
+        "name": "销售1",
+        "paid": 3,
+        "received": 0,
+        "payoff": -3,
+        "exited": false,
+        "willingness": "未估计（固定策略）",
+        "uncertainCosts": {
+          "unitCost": [
+            2,
+            5
+          ]
+        },
+        "goals": [
+          {
+            "metric": "排产及时率",
+            "status": "unknown",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actor": "agent-d21",
+        "name": "供应2",
+        "paid": 3,
+        "received": 9,
+        "payoff": 6,
+        "exited": false,
+        "willingness": "未估计（固定策略）",
+        "uncertainCosts": {
+          "unitCost": [
+            2,
+            5
+          ]
+        },
+        "goals": [
+          {
+            "metric": "按期交付件数",
+            "status": "unknown",
+            "value": null
+          }
+        ]
+      },
+      {
+        "actor": "agent-d22",
+        "name": "销售2",
+        "paid": 0,
+        "received": 0,
+        "payoff": 0,
+        "exited": true,
+        "willingness": "未估计（固定策略）",
+        "uncertainCosts": {
+          "unitCost": [
+            2,
+            5
+          ]
+        },
+        "goals": [
+          {
+            "metric": "排产及时率",
+            "status": "unknown",
+            "value": null
+          }
+        ]
+      }
+    ],
+    "uncertainty": {
+      "unitCost": {
+        "range": [
+          2,
+          5
+        ],
+        "status": "用户假设",
+        "unit": "元/件",
+        "value": null,
+        "handling": "interval"
+      }
+    },
+    "evidence": [
+      {
+        "actor": "agent-d11",
+        "id": "29ff9ad709b8349a6ac836a1804fbc7b79ae3c737a1f45f5daa401cf8d0e1216",
+        "source": "私有指标.csv",
+        "locator": "CSV 第2行"
+      },
+      {
+        "actor": "agent-d11",
+        "id": "cb4e2fc7c3b3ce980b5d62c543fa49f14114eb0a6309632ed2e3b72fe436a536",
+        "source": "离线测试规程",
+        "locator": "正文行1"
+      }
+    ],
+    "assumptions": {
+      "events": [
+        {
+          "at": {
+            "after": "request",
+            "before": "respond"
+          },
+          "effects": [
+            {
+              "op": "add",
+              "state": "capacity.offered",
+              "value": -5
+            }
+          ],
+          "id": "maintenance",
+          "observers": [
+            "agent-d11",
+            "agent-d21"
+          ],
+          "probability": 0.1,
+          "status": "用户假设"
+        }
+      ],
+      "parameters": {
+        "unitCost": {
+          "range": [
+            2,
+            5
+          ],
+          "status": "用户假设",
+          "unit": "元/件",
+          "value": null
+        }
+      },
+      "proposals": {
+        "agent-d11": {
+          "actions": [
+            {
+              "after": [],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "capacity.offered",
+                  "value": 30
+                }
+              ],
+              "id": "request",
+              "issuer": "r1",
+              "label": "报价预留产能",
+              "observers": [
+                "agent-d11",
+                "agent-d21",
+                "agent-d12",
+                "agent-d22"
+              ],
+              "permission": "act"
+            }
+          ],
+          "constraints": [
+            {
+              "op": "<=",
+              "state": "capacity.committed",
+              "value": 30
+            }
+          ],
+          "costs": [
+            {
+              "parameter": "unitCost"
+            }
+          ],
+          "exit": [
+            "拒绝订单"
+          ],
+          "goals": [
+            {
+              "direction": "maximize",
+              "metric": "按期交付件数"
+            }
+          ],
+          "information": [
+            "period"
+          ],
+          "partners": [
+            {
+              "actor": "agent-d21",
+              "request": "request",
+              "response": "respond"
+            }
+          ],
+          "resources": [
+            {
+              "amount": 30,
+              "pool": "lineHours"
+            }
+          ]
+        },
+        "agent-d12": {
+          "actions": [
+            {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "production.schedule1",
+                  "value": "recorded"
+                }
+              ],
+              "id": "agent-d12.register",
+              "issuer": "r1",
+              "label": "编制排期1",
+              "observers": [
+                "agent-d12"
+              ],
+              "permission": "act"
+            }
+          ],
+          "constraints": [
+            {
+              "op": ">",
+              "state": "capacity.offered",
+              "value": 0
+            }
+          ],
+          "costs": [
+            {
+              "parameter": "unitCost"
+            }
+          ],
+          "exit": [
+            "停止本轮参与"
+          ],
+          "goals": [
+            {
+              "direction": "maximize",
+              "metric": "排产及时率"
+            }
+          ],
+          "information": [
+            "request"
+          ],
+          "partners": [],
+          "resources": []
+        },
+        "agent-d21": {
+          "actions": [
+            {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "capacity.committed",
+                  "value": 20
+                }
+              ],
+              "id": "respond",
+              "issuer": "r2",
+              "label": "复核交期并接受产能",
+              "observers": [
+                "agent-d11",
+                "agent-d21"
+              ],
+              "permission": "review"
+            }
+          ],
+          "constraints": [
+            {
+              "op": "<=",
+              "state": "capacity.committed",
+              "value": 20
+            }
+          ],
+          "costs": [
+            {
+              "parameter": "unitCost"
+            }
+          ],
+          "exit": [
+            "拒绝订单"
+          ],
+          "goals": [
+            {
+              "direction": "maximize",
+              "metric": "按期交付件数"
+            }
+          ],
+          "information": [
+            "request"
+          ],
+          "partners": [],
+          "resources": [
+            {
+              "amount": 20,
+              "pool": "lineHours"
+            }
+          ]
+        },
+        "agent-d22": {
+          "actions": [
+            {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "production.schedule2",
+                  "value": "recorded"
+                }
+              ],
+              "id": "agent-d22.register",
+              "issuer": "r2",
+              "label": "编制排期2",
+              "observers": [
+                "agent-d22"
+              ],
+              "permission": "review"
+            }
+          ],
+          "constraints": [
+            {
+              "op": ">",
+              "state": "capacity.offered",
+              "value": 0
+            }
+          ],
+          "costs": [
+            {
+              "parameter": "unitCost"
+            }
+          ],
+          "exit": [
+            "停止本轮参与"
+          ],
+          "goals": [
+            {
+              "direction": "maximize",
+              "metric": "排产及时率"
+            }
+          ],
+          "information": [
+            "request"
+          ],
+          "partners": [],
+          "resources": []
+        }
+      },
+      "resources": [
+        {
+          "capacity": 100,
+          "id": "lineHours",
+          "unit": "工时"
+        }
+      ],
+      "termination": [
+        {
+          "op": ">=",
+          "state": "capacity.committed",
+          "value": 20
+        }
+      ]
+    },
+    "brief": "事业群如何报价并协商有限产能？",
+    "method": {
+      "method": null,
+      "status": "unsupported",
+      "reason": "依赖图同时含顺序和并行决策，需要支持多阶段同时行动子博弈",
+      "missing": [
+        "payoffKnowledge",
+        "typeKnowledge",
+        "agreements",
+        "coalitional"
+      ],
+      "objective": null,
+      "limits": {
+        "players": 8,
+        "actionsPerPlayer": 8,
+        "typesPerPlayer": 4,
+        "payoffRows": 4096,
+        "strategyProfiles": 32768,
+        "deviationWork": 1000000,
+        "treeNodes": 2048,
+        "treeDepth": 64
+      },
+      "criterion": "精确有理数；仅当单方偏离增益严格大于 0 时排除，容差为 0。",
+      "taskVersion": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+      "meaning": "尚无均衡结论。",
+      "structure": {
+        "players": [
+          "agent-d11",
+          "agent-d12",
+          "agent-d21",
+          "agent-d22"
+        ],
+        "playerCount": 4,
+        "actions": {
+          "agent-d11": [
+            "request",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d12": [
+            "agent-d12.register",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d21": [
+            "respond",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d22": [
+            "agent-d22.register",
+            "@pass",
+            "@exit"
+          ]
+        },
+        "order": "hybrid",
+        "historyVisibility": "public",
+        "actionDisclosure": "restricted",
+        "payoffKnowledge": null,
+        "typeKnowledge": null,
+        "commonPayoffRule": null,
+        "commonPrior": null,
+        "rounds": null,
+        "multiRound": true,
+        "agreements": null,
+        "coalitional": null,
+        "jointActionCount": 81
+      }
+    },
+    "decisions": [
+      {
+        "actor": "agent-d11",
+        "actions": [
+          {
+            "after": [],
+            "effects": [
+              {
+                "op": "set",
+                "state": "capacity.offered",
+                "value": 30
+              }
+            ],
+            "id": "request",
+            "issuer": "r1",
+            "label": "报价预留产能",
+            "observers": [
+              "agent-d11",
+              "agent-d21",
+              "agent-d12",
+              "agent-d22"
+            ],
+            "permission": "act"
+          }
+        ],
+        "grants": [
+          {
+            "from": "r1",
+            "permission": "act",
+            "to": "u1",
+            "type": "grant"
+          }
+        ]
+      },
+      {
+        "actor": "agent-d12",
+        "actions": [
+          {
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "op": "set",
+                "state": "production.schedule1",
+                "value": "recorded"
+              }
+            ],
+            "id": "agent-d12.register",
+            "issuer": "r1",
+            "label": "编制排期1",
+            "observers": [
+              "agent-d12"
+            ],
+            "permission": "act"
+          }
+        ],
+        "grants": [
+          {
+            "from": "r1",
+            "permission": "act",
+            "to": "u1",
+            "type": "grant"
+          }
+        ]
+      },
+      {
+        "actor": "agent-d21",
+        "actions": [
+          {
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "op": "set",
+                "state": "capacity.committed",
+                "value": 20
+              }
+            ],
+            "id": "respond",
+            "issuer": "r2",
+            "label": "复核交期并接受产能",
+            "observers": [
+              "agent-d11",
+              "agent-d21"
+            ],
+            "permission": "review"
+          }
+        ],
+        "grants": [
+          {
+            "from": "r2",
+            "permission": "review",
+            "to": "u2",
+            "type": "grant"
+          }
+        ]
+      },
+      {
+        "actor": "agent-d22",
+        "actions": [
+          {
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "op": "set",
+                "state": "production.schedule2",
+                "value": "recorded"
+              }
+            ],
+            "id": "agent-d22.register",
+            "issuer": "r2",
+            "label": "编制排期2",
+            "observers": [
+              "agent-d22"
+            ],
+            "permission": "review"
+          }
+        ],
+        "grants": [
+          {
+            "from": "r2",
+            "permission": "review",
+            "to": "u2",
+            "type": "grant"
+          }
+        ]
+      }
+    ]
+  },
+  "answer": {
+    "status": "cited",
+    "run": "5e4aad0a803548c98ad3be0335b6f987",
+    "version": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+    "message": "本次最后一轮记录的累计收益为 5。",
+    "citations": [
+      {
+        "ref": "run/5e4aad0a803548c98ad3be0335b6f987/rounds/1/settlement/agent-d11/cumulativePayoff",
+        "value": 5
+      },
+      {
+        "ref": "run/5e4aad0a803548c98ad3be0335b6f987/rounds/0/settlement/agent-d11/cumulativePayoff",
+        "value": 5
+      }
+    ],
+    "highlight": null,
+    "modelStatus": "unavailable"
+  },
+  "exported": {
+    "run": "5e4aad0a803548c98ad3be0335b6f987",
+    "viewer": "agent-d11",
+    "turns": [
+      {
+        "observation": {
+          "actions": [
+            "request"
+          ],
+          "actor": "agent-d11",
+          "balance": 20,
+          "beliefs": {},
+          "completed": [],
+          "evidence": [
+            {
+              "access": [
+                "agent-d11"
+              ],
+              "citation": "PRIVATE-UI-SOURCE",
+              "digest": "d2fe9b4a97b027d7441a8f5ffa7b56353150b1ddbc35d6759551a2ca396c8c13",
+              "end": "",
+              "entity": "d11",
+              "field": "私有验收指标",
+              "grant": {
+                "end": "",
+                "entity": "d11",
+                "readers": [
+                  "agent-d11"
+                ],
+                "start": "",
+                "topic": "组织架构"
+              },
+              "id": "29ff9ad709b8349a6ac836a1804fbc7b79ae3c737a1f45f5daa401cf8d0e1216",
+              "kind": "直接事实",
+              "locator": "CSV 第2行",
+              "path": null,
+              "period": "2024",
+              "provider": "agent-d11",
+              "published": "2025-01-10",
+              "quote": "d11 | 私有验收指标 | 2024 | 17 | 件 | PRIVATE-UI-SOURCE",
+              "source": "私有指标.csv",
+              "sourceVersion": "d2fe9b4a97b027d7441a8f5ffa7b56353150b1ddbc35d6759551a2ca396c8c13",
+              "start": "",
+              "topic": "组织架构",
+              "unit": "件",
+              "url": "",
+              "value": 17
+            },
+            {
+              "access": "*",
+              "digest": "adfa93e93a4b0add6860643d5738b52a0259cfd2e3b2c45cd9c7228fb1d0dabf",
+              "end": null,
+              "entity": "d11",
+              "field": "动作",
+              "grant": {
+                "end": null,
+                "entity": "d11",
+                "readers": "*",
+                "start": null,
+                "topic": "政策制度"
+              },
+              "id": "cb4e2fc7c3b3ce980b5d62c543fa49f14114eb0a6309632ed2e3b72fe436a536",
+              "kind": "直接事实",
+              "locator": "正文行1",
+              "path": "action-enterprise.txt",
+              "provider": null,
+              "published": "2025-01-01",
+              "quote": "报价预留产能",
+              "source": "离线测试规程",
+              "sourceVersion": "adfa93e93a4b0add6860643d5738b52a0259cfd2e3b2c45cd9c7228fb1d0dabf",
+              "start": null,
+              "topic": "政策制度",
+              "url": null,
+              "value": "报价预留产能"
+            }
+          ],
+          "exit": [
+            "拒绝订单"
+          ],
+          "messages": [],
+          "notices": [],
+          "previousOutcome": null,
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "labelBasis": [
+                  "cb4e2fc7c3b3ce980b5d62c543fa49f14114eb0a6309632ed2e3b72fe436a536"
+                ],
+                "origin": "task:/assumptions/proposals/agent-d11/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "capacity.offered",
+                      "value": 30
+                    }
+                  ],
+                  "id": "request",
+                  "issuer": "r1",
+                  "label": "报价预留产能",
+                  "observers": [
+                    "agent-d11",
+                    "agent-d21",
+                    "agent-d12",
+                    "agent-d22"
+                  ],
+                  "permission": "act"
+                }
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": "<=",
+                  "state": "capacity.committed",
+                  "value": 30
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/exit",
+                "status": "待确认推断",
+                "value": "拒绝订单"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "按期交付件数"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/information",
+                "status": "待确认推断",
+                "value": "period"
+              }
+            ],
+            "partners": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/partners",
+                "status": "待确认推断",
+                "value": {
+                  "actor": "agent-d21",
+                  "request": "request",
+                  "response": "respond"
+                }
+              }
+            ],
+            "resources": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/resources",
+                "status": "待确认推断",
+                "value": {
+                  "amount": 30,
+                  "pool": "lineHours"
+                }
+              }
+            ]
+          },
+          "round": 1,
+          "sent": [],
+          "state": {
+            "period": 1
+          }
+        },
+        "choice": {
+          "action": "request",
+          "actor": "agent-d11",
+          "beliefs": {},
+          "type": "locked"
+        },
+        "outgoing": []
+      },
+      {
+        "observation": {
+          "actions": [],
+          "actor": "agent-d11",
+          "balance": 25,
+          "beliefs": {},
+          "completed": [
+            "request"
+          ],
+          "evidence": [
+            {
+              "access": [
+                "agent-d11"
+              ],
+              "citation": "PRIVATE-UI-SOURCE",
+              "digest": "d2fe9b4a97b027d7441a8f5ffa7b56353150b1ddbc35d6759551a2ca396c8c13",
+              "end": "",
+              "entity": "d11",
+              "field": "私有验收指标",
+              "grant": {
+                "end": "",
+                "entity": "d11",
+                "readers": [
+                  "agent-d11"
+                ],
+                "start": "",
+                "topic": "组织架构"
+              },
+              "id": "29ff9ad709b8349a6ac836a1804fbc7b79ae3c737a1f45f5daa401cf8d0e1216",
+              "kind": "直接事实",
+              "locator": "CSV 第2行",
+              "path": null,
+              "period": "2024",
+              "provider": "agent-d11",
+              "published": "2025-01-10",
+              "quote": "d11 | 私有验收指标 | 2024 | 17 | 件 | PRIVATE-UI-SOURCE",
+              "source": "私有指标.csv",
+              "sourceVersion": "d2fe9b4a97b027d7441a8f5ffa7b56353150b1ddbc35d6759551a2ca396c8c13",
+              "start": "",
+              "topic": "组织架构",
+              "unit": "件",
+              "url": "",
+              "value": 17
+            },
+            {
+              "access": "*",
+              "digest": "adfa93e93a4b0add6860643d5738b52a0259cfd2e3b2c45cd9c7228fb1d0dabf",
+              "end": null,
+              "entity": "d11",
+              "field": "动作",
+              "grant": {
+                "end": null,
+                "entity": "d11",
+                "readers": "*",
+                "start": null,
+                "topic": "政策制度"
+              },
+              "id": "cb4e2fc7c3b3ce980b5d62c543fa49f14114eb0a6309632ed2e3b72fe436a536",
+              "kind": "直接事实",
+              "locator": "正文行1",
+              "path": "action-enterprise.txt",
+              "provider": null,
+              "published": "2025-01-01",
+              "quote": "报价预留产能",
+              "source": "离线测试规程",
+              "sourceVersion": "adfa93e93a4b0add6860643d5738b52a0259cfd2e3b2c45cd9c7228fb1d0dabf",
+              "start": null,
+              "topic": "政策制度",
+              "url": null,
+              "value": "报价预留产能"
+            }
+          ],
+          "exit": [
+            "拒绝订单"
+          ],
+          "messages": [],
+          "notices": [
+            {
+              "event": "maintenance",
+              "round": 1
+            }
+          ],
+          "previousOutcome": {
+            "action": "request",
+            "result": "accepted"
+          },
+          "proposal": {
+            "actions": [
+              {
+                "basis": [],
+                "labelBasis": [
+                  "cb4e2fc7c3b3ce980b5d62c543fa49f14114eb0a6309632ed2e3b72fe436a536"
+                ],
+                "origin": "task:/assumptions/proposals/agent-d11/actions",
+                "status": "待确认推断",
+                "value": {
+                  "after": [],
+                  "effects": [
+                    {
+                      "op": "set",
+                      "state": "capacity.offered",
+                      "value": 30
+                    }
+                  ],
+                  "id": "request",
+                  "issuer": "r1",
+                  "label": "报价预留产能",
+                  "observers": [
+                    "agent-d11",
+                    "agent-d21",
+                    "agent-d12",
+                    "agent-d22"
+                  ],
+                  "permission": "act"
+                }
+              }
+            ],
+            "constraints": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/constraints",
+                "status": "待确认推断",
+                "value": {
+                  "op": "<=",
+                  "state": "capacity.committed",
+                  "value": 30
+                }
+              }
+            ],
+            "costs": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/costs",
+                "status": "待确认推断",
+                "value": {
+                  "parameter": "unitCost"
+                }
+              }
+            ],
+            "exit": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/exit",
+                "status": "待确认推断",
+                "value": "拒绝订单"
+              }
+            ],
+            "goals": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/goals",
+                "status": "待确认推断",
+                "value": {
+                  "direction": "maximize",
+                  "metric": "按期交付件数"
+                }
+              }
+            ],
+            "information": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/information",
+                "status": "待确认推断",
+                "value": "period"
+              }
+            ],
+            "partners": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/partners",
+                "status": "待确认推断",
+                "value": {
+                  "actor": "agent-d21",
+                  "request": "request",
+                  "response": "respond"
+                }
+              }
+            ],
+            "resources": [
+              {
+                "basis": [],
+                "origin": "task:/assumptions/proposals/agent-d11/resources",
+                "status": "待确认推断",
+                "value": {
+                  "amount": 30,
+                  "pool": "lineHours"
+                }
+              }
+            ]
+          },
+          "round": 2,
+          "sent": [],
+          "state": {
+            "capacity.offered": 25,
+            "period": 1
+          }
+        },
+        "choice": {
+          "action": "@pass",
+          "actor": "agent-d11",
+          "beliefs": {},
+          "type": "locked"
+        },
+        "outgoing": []
+      }
+    ],
+    "summary": {
+      "run": "5e4aad0a803548c98ad3be0335b6f987",
+      "termination": "task-condition",
+      "rounds": 2,
+      "conditions": {
+        "version": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+        "brief": "事业群如何报价并协商有限产能？",
+        "asOf": "2025-06-01",
+        "seed": 31,
+        "strategy": "fixed-regression-v1",
+        "preset": "enterprise",
+        "payment": 9,
+        "paymentRule": {
+          "action": "respond",
+          "label": "产能承诺补贴",
+          "payer": "funder",
+          "recipient": "agent-d21"
+        },
+        "parameters": {
+          "unitCost": 3
+        }
+      },
+      "participants": [
+        {
+          "actor": "agent-d11",
+          "name": "供应1",
+          "paid": 3,
+          "received": 8,
+          "payoff": 5,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        {
+          "actor": "agent-d12",
+          "name": "销售1",
+          "paid": 3,
+          "received": 0,
+          "payoff": -3,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        {
+          "actor": "agent-d21",
+          "name": "供应2",
+          "paid": 3,
+          "received": 9,
+          "payoff": 6,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        {
+          "actor": "agent-d22",
+          "name": "销售2",
+          "paid": 0,
+          "received": 0,
+          "payoff": 0,
+          "exited": true,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      ],
+      "uncertainty": {
+        "unitCost": {
+          "range": [
+            2,
+            5
+          ],
+          "status": "用户假设",
+          "unit": "元/件",
+          "value": null,
+          "handling": "interval"
+        }
+      },
+      "evidence": [
+        {
+          "actor": "agent-d11",
+          "id": "29ff9ad709b8349a6ac836a1804fbc7b79ae3c737a1f45f5daa401cf8d0e1216",
+          "source": "私有指标.csv",
+          "locator": "CSV 第2行"
+        },
+        {
+          "actor": "agent-d11",
+          "id": "cb4e2fc7c3b3ce980b5d62c543fa49f14114eb0a6309632ed2e3b72fe436a536",
+          "source": "离线测试规程",
+          "locator": "正文行1"
+        }
+      ],
+      "assumptions": {
+        "events": [
+          {
+            "at": {
+              "after": "request",
+              "before": "respond"
+            },
+            "effects": [
+              {
+                "op": "add",
+                "state": "capacity.offered",
+                "value": -5
+              }
+            ],
+            "id": "maintenance",
+            "observers": [
+              "agent-d11",
+              "agent-d21"
+            ],
+            "probability": 0.1,
+            "status": "用户假设"
+          }
+        ],
+        "parameters": {
+          "unitCost": {
+            "range": [
+              2,
+              5
+            ],
+            "status": "用户假设",
+            "unit": "元/件",
+            "value": null
+          }
+        },
+        "proposals": {
+          "agent-d11": {
+            "actions": [
+              {
+                "after": [],
+                "effects": [
+                  {
+                    "op": "set",
+                    "state": "capacity.offered",
+                    "value": 30
+                  }
+                ],
+                "id": "request",
+                "issuer": "r1",
+                "label": "报价预留产能",
+                "observers": [
+                  "agent-d11",
+                  "agent-d21",
+                  "agent-d12",
+                  "agent-d22"
+                ],
+                "permission": "act"
+              }
+            ],
+            "constraints": [
+              {
+                "op": "<=",
+                "state": "capacity.committed",
+                "value": 30
+              }
+            ],
+            "costs": [
+              {
+                "parameter": "unitCost"
+              }
+            ],
+            "exit": [
+              "拒绝订单"
+            ],
+            "goals": [
+              {
+                "direction": "maximize",
+                "metric": "按期交付件数"
+              }
+            ],
+            "information": [
+              "period"
+            ],
+            "partners": [
+              {
+                "actor": "agent-d21",
+                "request": "request",
+                "response": "respond"
+              }
+            ],
+            "resources": [
+              {
+                "amount": 30,
+                "pool": "lineHours"
+              }
+            ]
+          },
+          "agent-d12": {
+            "actions": [
+              {
+                "after": [
+                  "request"
+                ],
+                "effects": [
+                  {
+                    "op": "set",
+                    "state": "production.schedule1",
+                    "value": "recorded"
+                  }
+                ],
+                "id": "agent-d12.register",
+                "issuer": "r1",
+                "label": "编制排期1",
+                "observers": [
+                  "agent-d12"
+                ],
+                "permission": "act"
+              }
+            ],
+            "constraints": [
+              {
+                "op": ">",
+                "state": "capacity.offered",
+                "value": 0
+              }
+            ],
+            "costs": [
+              {
+                "parameter": "unitCost"
+              }
+            ],
+            "exit": [
+              "停止本轮参与"
+            ],
+            "goals": [
+              {
+                "direction": "maximize",
+                "metric": "排产及时率"
+              }
+            ],
+            "information": [
+              "request"
+            ],
+            "partners": [],
+            "resources": []
+          },
+          "agent-d21": {
+            "actions": [
+              {
+                "after": [
+                  "request"
+                ],
+                "effects": [
+                  {
+                    "op": "set",
+                    "state": "capacity.committed",
+                    "value": 20
+                  }
+                ],
+                "id": "respond",
+                "issuer": "r2",
+                "label": "复核交期并接受产能",
+                "observers": [
+                  "agent-d11",
+                  "agent-d21"
+                ],
+                "permission": "review"
+              }
+            ],
+            "constraints": [
+              {
+                "op": "<=",
+                "state": "capacity.committed",
+                "value": 20
+              }
+            ],
+            "costs": [
+              {
+                "parameter": "unitCost"
+              }
+            ],
+            "exit": [
+              "拒绝订单"
+            ],
+            "goals": [
+              {
+                "direction": "maximize",
+                "metric": "按期交付件数"
+              }
+            ],
+            "information": [
+              "request"
+            ],
+            "partners": [],
+            "resources": [
+              {
+                "amount": 20,
+                "pool": "lineHours"
+              }
+            ]
+          },
+          "agent-d22": {
+            "actions": [
+              {
+                "after": [
+                  "request"
+                ],
+                "effects": [
+                  {
+                    "op": "set",
+                    "state": "production.schedule2",
+                    "value": "recorded"
+                  }
+                ],
+                "id": "agent-d22.register",
+                "issuer": "r2",
+                "label": "编制排期2",
+                "observers": [
+                  "agent-d22"
+                ],
+                "permission": "review"
+              }
+            ],
+            "constraints": [
+              {
+                "op": ">",
+                "state": "capacity.offered",
+                "value": 0
+              }
+            ],
+            "costs": [
+              {
+                "parameter": "unitCost"
+              }
+            ],
+            "exit": [
+              "停止本轮参与"
+            ],
+            "goals": [
+              {
+                "direction": "maximize",
+                "metric": "排产及时率"
+              }
+            ],
+            "information": [
+              "request"
+            ],
+            "partners": [],
+            "resources": []
+          }
+        },
+        "resources": [
+          {
+            "capacity": 100,
+            "id": "lineHours",
+            "unit": "工时"
+          }
+        ],
+        "termination": [
+          {
+            "op": ">=",
+            "state": "capacity.committed",
+            "value": 20
+          }
+        ]
+      },
+      "brief": "事业群如何报价并协商有限产能？",
+      "method": {
+        "method": null,
+        "status": "unsupported",
+        "reason": "依赖图同时含顺序和并行决策，需要支持多阶段同时行动子博弈",
+        "missing": [
+          "payoffKnowledge",
+          "typeKnowledge",
+          "agreements",
+          "coalitional"
+        ],
+        "objective": null,
+        "limits": {
+          "players": 8,
+          "actionsPerPlayer": 8,
+          "typesPerPlayer": 4,
+          "payoffRows": 4096,
+          "strategyProfiles": 32768,
+          "deviationWork": 1000000,
+          "treeNodes": 2048,
+          "treeDepth": 64
+        },
+        "criterion": "精确有理数；仅当单方偏离增益严格大于 0 时排除，容差为 0。",
+        "taskVersion": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+        "meaning": "尚无均衡结论。",
+        "structure": {
+          "players": [
+            "agent-d11",
+            "agent-d12",
+            "agent-d21",
+            "agent-d22"
+          ],
+          "playerCount": 4,
+          "actions": {
+            "agent-d11": [
+              "request",
+              "@pass",
+              "@exit"
+            ],
+            "agent-d12": [
+              "agent-d12.register",
+              "@pass",
+              "@exit"
+            ],
+            "agent-d21": [
+              "respond",
+              "@pass",
+              "@exit"
+            ],
+            "agent-d22": [
+              "agent-d22.register",
+              "@pass",
+              "@exit"
+            ]
+          },
+          "order": "hybrid",
+          "historyVisibility": "public",
+          "actionDisclosure": "restricted",
+          "payoffKnowledge": null,
+          "typeKnowledge": null,
+          "commonPayoffRule": null,
+          "commonPrior": null,
+          "rounds": null,
+          "multiRound": true,
+          "agreements": null,
+          "coalitional": null,
+          "jointActionCount": 81
+        }
+      },
+      "decisions": [
+        {
+          "actor": "agent-d11",
+          "actions": [
+            {
+              "after": [],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "capacity.offered",
+                  "value": 30
+                }
+              ],
+              "id": "request",
+              "issuer": "r1",
+              "label": "报价预留产能",
+              "observers": [
+                "agent-d11",
+                "agent-d21",
+                "agent-d12",
+                "agent-d22"
+              ],
+              "permission": "act"
+            }
+          ],
+          "grants": [
+            {
+              "from": "r1",
+              "permission": "act",
+              "to": "u1",
+              "type": "grant"
+            }
+          ]
+        },
+        {
+          "actor": "agent-d12",
+          "actions": [
+            {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "production.schedule1",
+                  "value": "recorded"
+                }
+              ],
+              "id": "agent-d12.register",
+              "issuer": "r1",
+              "label": "编制排期1",
+              "observers": [
+                "agent-d12"
+              ],
+              "permission": "act"
+            }
+          ],
+          "grants": [
+            {
+              "from": "r1",
+              "permission": "act",
+              "to": "u1",
+              "type": "grant"
+            }
+          ]
+        },
+        {
+          "actor": "agent-d21",
+          "actions": [
+            {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "capacity.committed",
+                  "value": 20
+                }
+              ],
+              "id": "respond",
+              "issuer": "r2",
+              "label": "复核交期并接受产能",
+              "observers": [
+                "agent-d11",
+                "agent-d21"
+              ],
+              "permission": "review"
+            }
+          ],
+          "grants": [
+            {
+              "from": "r2",
+              "permission": "review",
+              "to": "u2",
+              "type": "grant"
+            }
+          ]
+        },
+        {
+          "actor": "agent-d22",
+          "actions": [
+            {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "production.schedule2",
+                  "value": "recorded"
+                }
+              ],
+              "id": "agent-d22.register",
+              "issuer": "r2",
+              "label": "编制排期2",
+              "observers": [
+                "agent-d22"
+              ],
+              "permission": "review"
+            }
+          ],
+          "grants": [
+            {
+              "from": "r2",
+              "permission": "review",
+              "to": "u2",
+              "type": "grant"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sensitivity": {
+    "leftRun": "5e4aad0a803548c98ad3be0335b6f987",
+    "rightRun": "e12dd862e969484e9cb3c8e1c3daa621",
+    "conditions": [
+      {
+        "field": "parameters/unitCost",
+        "before": 3,
+        "after": 5
+      }
+    ],
+    "taskChanges": [],
+    "participants": [
+      {
+        "actor": "agent-d11",
+        "left": {
+          "actor": "agent-d11",
+          "name": "供应1",
+          "paid": 3,
+          "received": 8,
+          "payoff": 5,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        "right": {
+          "actor": "agent-d11",
+          "name": "供应1",
+          "paid": 5,
+          "received": 8,
+          "payoff": 3,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "actor": "agent-d12",
+        "left": {
+          "actor": "agent-d12",
+          "name": "销售1",
+          "paid": 3,
+          "received": 0,
+          "payoff": -3,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        "right": {
+          "actor": "agent-d12",
+          "name": "销售1",
+          "paid": 5,
+          "received": 0,
+          "payoff": -5,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "actor": "agent-d21",
+        "left": {
+          "actor": "agent-d21",
+          "name": "供应2",
+          "paid": 3,
+          "received": 9,
+          "payoff": 6,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        "right": {
+          "actor": "agent-d21",
+          "name": "供应2",
+          "paid": 5,
+          "received": 9,
+          "payoff": 4,
+          "exited": false,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "按期交付件数",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "actor": "agent-d22",
+        "left": {
+          "actor": "agent-d22",
+          "name": "销售2",
+          "paid": 0,
+          "received": 0,
+          "payoff": 0,
+          "exited": true,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        },
+        "right": {
+          "actor": "agent-d22",
+          "name": "销售2",
+          "paid": 0,
+          "received": 0,
+          "payoff": 0,
+          "exited": true,
+          "willingness": "未估计（固定策略）",
+          "uncertainCosts": {
+            "unitCost": [
+              2,
+              5
+            ]
+          },
+          "goals": [
+            {
+              "metric": "排产及时率",
+              "status": "unknown",
+              "value": null
+            }
+          ]
+        }
+      }
+    ],
+    "uncertainty": [
+      {
+        "unitCost": {
+          "range": [
+            2,
+            5
+          ],
+          "status": "用户假设",
+          "unit": "元/件",
+          "value": null,
+          "handling": "interval"
+        }
+      },
+      {
+        "unitCost": {
+          "range": [
+            2,
+            5
+          ],
+          "status": "用户假设",
+          "unit": "元/件",
+          "value": null,
+          "handling": "interval"
+        }
+      }
+    ]
+  },
+  "revisionImpact": {
+    "changes": [
+      {
+        "field": "parameters/unitCost",
+        "before": 3,
+        "after": 5
+      },
+      {
+        "field": "version",
+        "before": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+        "after": "a08b9d251a1516b153572546e53dd60d36b2e8f49ab6813404a2e9a40bcf58c1"
+      }
+    ],
+    "affected": [
+      "重新计算引用变更参数的动作成本、预算检查和累计收益。",
+      "重新检查动作、观察者、约束、算法适用条件与终止记录。"
+    ],
+    "method": {
+      "method": null,
+      "status": "unsupported",
+      "reason": "依赖图同时含顺序和并行决策，需要支持多阶段同时行动子博弈",
+      "missing": [
+        "payoffKnowledge",
+        "typeKnowledge",
+        "agreements",
+        "coalitional"
+      ],
+      "objective": null,
+      "limits": {
+        "players": 8,
+        "actionsPerPlayer": 8,
+        "typesPerPlayer": 4,
+        "payoffRows": 4096,
+        "strategyProfiles": 32768,
+        "deviationWork": 1000000,
+        "treeNodes": 2048,
+        "treeDepth": 64
+      },
+      "criterion": "精确有理数；仅当单方偏离增益严格大于 0 时排除，容差为 0。",
+      "taskVersion": "a08b9d251a1516b153572546e53dd60d36b2e8f49ab6813404a2e9a40bcf58c1",
+      "meaning": "尚无均衡结论。",
+      "structure": {
+        "players": [
+          "agent-d11",
+          "agent-d12",
+          "agent-d21",
+          "agent-d22"
+        ],
+        "playerCount": 4,
+        "actions": {
+          "agent-d11": [
+            "request",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d12": [
+            "agent-d12.register",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d21": [
+            "respond",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d22": [
+            "agent-d22.register",
+            "@pass",
+            "@exit"
+          ]
+        },
+        "order": "hybrid",
+        "historyVisibility": "public",
+        "actionDisclosure": "restricted",
+        "payoffKnowledge": null,
+        "typeKnowledge": null,
+        "commonPayoffRule": null,
+        "commonPrior": null,
+        "rounds": null,
+        "multiRound": true,
+        "agreements": null,
+        "coalitional": null,
+        "jointActionCount": 81
+      }
+    },
+    "beforeMethod": {
+      "method": null,
+      "status": "unsupported",
+      "reason": "依赖图同时含顺序和并行决策，需要支持多阶段同时行动子博弈",
+      "missing": [
+        "payoffKnowledge",
+        "typeKnowledge",
+        "agreements",
+        "coalitional"
+      ],
+      "objective": null,
+      "limits": {
+        "players": 8,
+        "actionsPerPlayer": 8,
+        "typesPerPlayer": 4,
+        "payoffRows": 4096,
+        "strategyProfiles": 32768,
+        "deviationWork": 1000000,
+        "treeNodes": 2048,
+        "treeDepth": 64
+      },
+      "criterion": "精确有理数；仅当单方偏离增益严格大于 0 时排除，容差为 0。",
+      "taskVersion": "a79d193212b08e967bd374ad585bc7e33a2b9b252ee619d6eb4334a3b6850ae8",
+      "meaning": "尚无均衡结论。",
+      "structure": {
+        "players": [
+          "agent-d11",
+          "agent-d12",
+          "agent-d21",
+          "agent-d22"
+        ],
+        "playerCount": 4,
+        "actions": {
+          "agent-d11": [
+            "request",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d12": [
+            "agent-d12.register",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d21": [
+            "respond",
+            "@pass",
+            "@exit"
+          ],
+          "agent-d22": [
+            "agent-d22.register",
+            "@pass",
+            "@exit"
+          ]
+        },
+        "order": "hybrid",
+        "historyVisibility": "public",
+        "actionDisclosure": "restricted",
+        "payoffKnowledge": null,
+        "typeKnowledge": null,
+        "commonPayoffRule": null,
+        "commonPrior": null,
+        "rounds": null,
+        "multiRound": true,
+        "agreements": null,
+        "coalitional": null,
+        "jointActionCount": 81
+      }
+    },
+    "taskChanges": [
+      {
+        "field": "parameters/unitCost/range",
+        "before": [
+          2,
+          5
+        ],
+        "after": [
+          2,
+          6
+        ]
+      }
+    ],
+    "result": "变更后的收支、退出和终局需要重新运行。历史记录继续绑定原条件。"
+  }
+}

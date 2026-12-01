@@ -1,0 +1,151 @@
+{
+  "schema": "cogame.benchmark.v1",
+  "players": [
+    "provider",
+    "partner"
+  ],
+  "actions": {
+    "provider": [
+      "participate",
+      "exit"
+    ],
+    "partner": [
+      "participate",
+      "exit"
+    ]
+  },
+  "game": {
+    "order": "simultaneous",
+    "rounds": 1,
+    "history": "restricted",
+    "payoffKnowledge": "common",
+    "typeKnowledge": "public",
+    "coalitional": false,
+    "agreements": "none",
+    "payoffs": [
+      {
+        "actions": [
+          "participate",
+          "participate"
+        ],
+        "payoffs": [
+          1,
+          5
+        ]
+      },
+      {
+        "actions": [
+          "participate",
+          "exit"
+        ],
+        "payoffs": [
+          0,
+          6
+        ]
+      },
+      {
+        "actions": [
+          "exit",
+          "participate"
+        ],
+        "payoffs": [
+          "35/8",
+          0
+        ]
+      },
+      {
+        "actions": [
+          "exit",
+          "exit"
+        ],
+        "payoffs": [
+          "35/8",
+          6
+        ]
+      }
+    ]
+  },
+  "mechanism": {
+    "budgetScope": "maximum-promised-payment",
+    "parameter": {
+      "id": "completion-payment",
+      "meaning": "双方完成协作时，组织者向提供方支付的奖励",
+      "unit": "实验收益单位",
+      "range": [
+        0,
+        10
+      ]
+    },
+    "steps": {
+      "coarse": 1,
+      "local": "1/20",
+      "reference": "1/200"
+    },
+    "budget": "32/5",
+    "outside": {
+      "provider": {
+        "action": "exit",
+        "payoff": "35/8"
+      },
+      "partner": {
+        "action": "exit",
+        "payoff": 6
+      }
+    },
+    "objective": {
+      "meaning": "实现合作的项目价值减去组织者实际支付",
+      "paymentCost": 1
+    },
+    "selection": "highest-objective",
+    "outcomes": [
+      {
+        "actions": [
+          "participate",
+          "participate"
+        ],
+        "paymentWeights": [
+          1,
+          0
+        ],
+        "plannerValue": 12,
+        "cooperation": true
+      },
+      {
+        "actions": [
+          "participate",
+          "exit"
+        ],
+        "paymentWeights": [
+          0,
+          0
+        ],
+        "plannerValue": 0,
+        "cooperation": false
+      },
+      {
+        "actions": [
+          "exit",
+          "participate"
+        ],
+        "paymentWeights": [
+          0,
+          0
+        ],
+        "plannerValue": 0,
+        "cooperation": false
+      },
+      {
+        "actions": [
+          "exit",
+          "exit"
+        ],
+        "paymentWeights": [
+          0,
+          0
+        ],
+        "plannerValue": 0,
+        "cooperation": false
+      }
+    ]
+  }
+}

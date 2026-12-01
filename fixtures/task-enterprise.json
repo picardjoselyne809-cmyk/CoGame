@@ -1,0 +1,13 @@
+[
+  {
+    "entity": "d11",
+    "published": "2025-01-01",
+    "access": "*",
+    "topic": "政策制度",
+    "kind": "直接事实",
+    "field": "动作",
+    "source": "离线测试规程",
+    "path": "action-enterprise.txt",
+    "format": "txt"
+  }
+]

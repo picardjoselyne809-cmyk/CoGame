@@ -1,0 +1,51 @@
+{
+  "schema": "cogame.domain-evidence.v1",
+  "domain": "同级相邻区域跨界突发水污染应急协作",
+  "review_date": "2026-11-26",
+  "status": "结构依据已形成，具体流域的权限与数值参数尚未闭合；不得标记为可直接运行的冻结任务",
+  "scope": {"trigger": "突发排放或事故造成污染团跨界风险", "end": "应急响应终止；追偿单独核算", "excluded": ["常态生态补偿替代应急损害赔偿", "把地方经济损失直接记为部门支出", "自动假定四个独立部门"]},
+  "evidence_classes": {"normative": "法定职责或约束，不等于绩效权重", "observed": "案例中记录的行为或结果", "estimated": "由数据估计，须保存方法与区间", "assumed": "情景假设，不得显示为已核实事实", "unknown": "缺失，不得默认零"},
+  "sources": [
+    {"id":"S01","title":"跨省流域上下游突发水污染事件联防联控指导意见","url":"https://www.mee.gov.cn/xxgk2018/xxgk/xxgk03/202001/t20200121_760665.html","locators":["三 科学拦污控污","四 强化信息通报","五 实施联合监测","六 协同污染处置","七 做好纠纷调处"],"limit":"省内跨市须另核地方协议；有调度权的主体不一定是市水利局"},
+    {"id":"S02","title":"突发环境事件信息报告办法","url":"https://www.mee.gov.cn/gzk/gz/202112/t20211210_963741.shtml","locators":["第三条","第四条","第八条"],"limit":"2小时及4小时属于纵向报告；不得替代横向及时通报"},
+    {"id":"S03","title":"国家突发环境事件应急预案","url":"https://www.mee.gov.cn/zcwj/gwywj/202002/t20200202_761168.shtml","limit":"响应主体与具体授权仍需地方预案；网页发布日期不是文件制定日期"},
+    {"id":"S04","title":"突发生态环境事件应急处置阶段直接经济损失评估及核定","url":"https://www.mee.gov.cn/xxgk2018/xxgk/xxgk03/202006/t20200609_783513.html","limit":"直接经济损失不等于全部长期生态损害或部门支付"},
+    {"id":"S05","title":"2024年寻乌水镉污染调查结果","url":"https://www.mee.gov.cn/ywgz/hjyj/yjxy/202603/t20260319_1147303.shtml","observed":{"event_year":2024,"publication_date":"2026-03-19","joint_sections":22,"affected_length_km":64,"emergency_direct_loss_CNY":4900200},"limit":"总额不能反推出部门分担、行动边际成本或其他策略的反事实损失"},
+    {"id":"S06","title":"2017年嘉陵江铊污染官方案例","url":"https://www.mee.gov.cn/ywgz/hjyj/yjxy/201912/t20191228_752123.shtml","limit":"2017年行为须适用当时制度与机构名称"},
+    {"id":"S07","title":"2021年嘉陵江1·20事件案例","url":"https://www.mee.gov.cn/home/ztbd/2021/yacjtshjyjnl/yacjdxal/202111/t20211125_961735.shtml","limit":"涉及多地，不能未经论证缩成两个地区"},
+    {"id":"S08","title":"省以下环保机构垂直管理改革指导意见","url":"https://www.mee.gov.cn/zcwj/zyygwj/201912/t20191225_751548.shtml","limit":"监测机构归属须按当地改革实施情况核实"},
+    {"id":"S09","title":"2026年生态环境法典","url":"https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml","locators":["第一百二十五条 相邻区域通报","第一千二百四十二条 施行与废止"],"limit":"2026年8月15日后现行研究与历史回放分版；配套规章适用关系须检查"},
+    {"id":"S10","title":"2026年生态环境损害责任追究办法","url":"https://www.mee.gov.cn/zcwj/zyygwj/202608/t20260825_1164514.shtml","limit":"问责不提供可直接货币化的效用权重"},
+    {"id":"S11","title":"EPA WASP 模型文档","url":"https://www.epa.gov/hydrowq/wasp-model-documentation","limit":"物理过程模型参考；不是中国地方制度依据"},
+    {"id":"S12","title":"Gambit 均衡计算文档","url":"https://gambitproject.readthedocs.io/en/latest/algorithms.html","limit":"算法适用范围须与主体数、信息集、均衡概念匹配"},
+    {"id":"S13","title":"Nash Q-Learning for General-Sum Stochastic Games","url":"https://www.jmlr.org/papers/v4/hu03a.html","limit":"一般和多主体学习不可无条件宣称收敛到纳什均衡"}
+  ],
+  "candidate_roles": [
+    {"id":"U_ENV","entity":"上游市生态环境部门","sources":["S01","S02","S03"],"actions":["溯源排查","组织监测","依法断源或提出需政府批准的处置建议","纵向报告","向下游通报","共享联合监测数据"],"authority_gap":"具体强制措施审批权限、人员物资调用权限","private_information_candidates":["尚未共享的溯源线索","本地排查进度"],"not_presumed":["事前知道污染源","偏好隐瞒","直接承受全部企业停产损失"]},
+    {"id":"D_ENV","entity":"下游市生态环境部门","sources":["S01","S02","S03"],"actions":["监测预警","反向通报","请求联合监测","提供取水风险建议","提出响应建议"],"authority_gap":"自动站归属、数据审核权限、响应启动审批权","not_presumed":["独占监测数据","有独立停水权"]},
+    {"id":"WATER_CONTROL","entity":"按具体工程确定的有权调度机构","sources":["S01","S05"],"actions":["在安全约束内调整下泄流量和时段","向下游提前通报","执行拦截或稀释方案"],"authority_gap":"流域机构、省级部门、市级部门及工程经营者的权限链","independent_player":null},
+    {"id":"SUPPLY_CONTROL","entity":"按地方预案确定的供水主管或执行主体","sources":["S03","S06"],"actions":["建议或执行取水切换","升级净化处置","启用备用水源","应急供水"],"authority_gap":"主管部门与水厂的审批及执行边界","independent_player":null}
+  ],
+  "role_admission_tests": ["有明确授权或职责依据", "存在至少两个有实际差异的合法行动", "掌握可独立配置的资源或裁量", "承担不能完全被他方目标替代的成本或后果", "未与同一指挥主体重复计入决策权"],
+  "alternative_players": {"regional_aggregate":"上下游两个地方政府或指挥体系作为玩家，部门作为执行节点；属于分析聚合，不能当成两个独立部门的实证结果", "four_department_model":"两个环保部门加实际调度与供水主体，仅在权限及激励证据成立后启用；不要求预先凑足四人"},
+  "state_fields": ["time_h","pollutant","mass_kg","concentration_mg_L_by_section","flow_m3_s","storage_m3","remaining_control_capacity","remaining_budget_CNY","water_demand_m3_h","supply_capacity_m3_h","source_cut_status","message_history","response_level"],
+  "observation_fields": ["observer","sample_location","sample_time","available_time","release_time","value","unit","detection_limit","error_model","source","access_scope","is_public","validity_period"],
+  "information_rules": ["现实状态与玩家观察分开存储", "取样、出结果、送达和公开时间分别记录", "不得让玩家读取未来观测或其他主体私有信息", "位置不等于信息优势：下游可能先发现异常", "公共先验不得从一条新闻随意指定"],
+  "cost_ledger_fields": ["cost_id","category","payer","beneficiary_or_victim","cash_payment_CNY","resource_quantity","unit_price","incurred_time","reimbursement","liable_party","evidence","counterfactual_basis","included_in_social_total"],
+  "cost_categories": ["监测采样分析","断源与污染处置","物资运输人员设备","调度及机会成本","备用水源与供水处理","供水中断损失","健康财产损失","后续生态修复单列","依法赔偿与财政转移单列","问责效用单列且非自动货币化"],
+  "double_count_rules": ["监测与处置已经纳入直接经济损失总额时不再重复加总", "赔偿在双方账户分别记收支；社会总成本不重复累加纯转移", "部门现金支出、地区经济损失、人员问责效用分别核算", "可追偿费用的垫付和最终承担分别记录", "预算存量不等于本事件新增成本"],
+  "objective_contract": {"hard_constraints":["权限边界","报告通报义务","防洪及工程安全","供水安全和资源物理限制"],"physical_outcomes":["污染峰值","超标持续时间","受影响河段","取水风险","供水缺口"],"actor_outcomes":["本方净支出","本辖区损害","履职违规情况","专项考核后果"],"weights":null,"weight_policy":"有正式评分则按适用对象使用；缺失权重采用多目标或区间敏感性，不冒称真实绩效函数"},
+  "physical_model": {"prototype":"分段水量与污染物质量守恒，调度改变流量及输移；处理改变污染物质量或相态", "required_parameters":["河段几何与长度","流速流量时间序列","入流污染负荷","初始背景浓度","输移弥散","处理效率与容量","取水及水库边界条件"],"heavy_metal_caution":"镉、铊不能任意按有机物降解率消失；溶解态、颗粒吸附和沉降按证据选配", "validation":["非负性","水量及质量收支","到达时间","峰值与尾部","单位一致性","调度不必然降低所有下游风险"]},
+  "algorithm_routes": [
+    {"model":"一次同时行动，收益共同已知","current_engine":"pure-nash","limit":"只搜索纯策略；无解不表示不存在混合均衡"},
+    {"model":"一次同时行动，有静态私有类型和共同先验","current_engine":"pure-bayes-nash","limit":"缺先验或类型条件收益时不可运行；多阶段更新不在此范围"},
+    {"model":"顺序行动且所有前序决策信息可观察","current_engine":"backward-induction","limit":"不能用于有非单点信息集的真实隐蔽历史"},
+    {"model":"有限时域不完全信息应急处置","recommendation":"先构造有限扩展式博弈及信息集，再按规模选适用求解器并检验均衡条件","current_engine":"unsupported","equilibrium_target":"完美贝叶斯或序贯均衡需显式信念与一致性检验；普通纳什输出不能冒称达到这些精炼"},
+    {"model":"连续水质状态下多主体动态处置","recommendation":"物理过程与有限行动近似耦合，先离散有限基准后扩展随机博弈","current_engine":"unsupported","limit":"强化学习策略回报稳定不等于纳什收敛"},
+    {"model":"统一指挥且所有执行节点同一目标","recommendation":"集中优化或团队决策作为基准，不为使用博弈而捏造利益冲突"}
+  ],
+  "required_baselines": ["可执行的现行规则与固定响应策略", "集中协调最小社会损失", "分散主体各自优化", "不同信息共享与调度协作机制"],
+  "acceptance_gates": ["每个权限、事实和硬约束可回溯来源及适用版本", "每个必需参数有数值或有依据区间，否则阻塞", "所有合法行动组合有物理转移与成本后果，包括离轨组合", "信息权限无泄漏", "质量守恒及工程安全检查通过", "求解范围和均衡概念明确", "报告最大单方偏离增益及多解情况", "校准与外部验证分离", "成本权重和先验敏感性报告", "合成场景与历史校准场景明确区分"],
+  "blocking_gaps": ["尚未锁定具体相邻城市、河段、事件及制度年份", "实际调度与供水主体授权链未核实", "各角色正式绩效及权重缺失", "处置措施单价、资源容量与机会成本缺失", "污染负荷和断面连续监测数据缺失", "通报送达与决策日志缺失", "反事实响应效果及不确定性尚未校准"],
+  "integration_note": "这是领域证据底稿，不是 cogame.task.v1 输入，也未修改现有求解器；转换前需补齐阻塞项、建立角色授权及完整行动结果。"
+}

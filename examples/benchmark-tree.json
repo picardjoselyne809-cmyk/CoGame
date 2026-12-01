@@ -1,0 +1,66 @@
+{
+  "schema": "cogame.benchmark.v1",
+  "players": [
+    "A",
+    "B"
+  ],
+  "actions": {
+    "A": [
+      "out",
+      "in"
+    ],
+    "B": [
+      "fight",
+      "accept"
+    ]
+  },
+  "game": {
+    "rounds": 2,
+    "order": "sequential",
+    "history": "public",
+    "payoffKnowledge": "common",
+    "typeKnowledge": "public",
+    "coalitional": false,
+    "agreements": "none",
+    "tree": {
+      "actor": "A",
+      "moves": [
+        {
+          "action": "out",
+          "next": {
+            "payoffs": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "action": "in",
+          "next": {
+            "actor": "B",
+            "moves": [
+              {
+                "action": "fight",
+                "next": {
+                  "payoffs": [
+                    -1,
+                    0
+                  ]
+                }
+              },
+              {
+                "action": "accept",
+                "next": {
+                  "payoffs": [
+                    2,
+                    2
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

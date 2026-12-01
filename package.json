@@ -1,0 +1,39 @@
+{
+  "name": "cogame-welcome",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && vite build --config vite.legacy.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && npm run build && npm run test:python && npm run test:acceptance && npm run test:welcome",
+    "test:python": "node scripts/test-python.mjs",
+    "test:acceptance": "node --test acceptance.test.mjs",
+    "test:welcome": "node scripts/test-welcome.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "add:reactbits": "node scripts/install-reactbits.mjs",
+    "add:cursor": "node scripts/install-reactbits.mjs custom-cursor-tw",
+    "add:ghost": "node scripts/install-reactbits.mjs ghost-type-tw"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "playwright": "^1.65.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

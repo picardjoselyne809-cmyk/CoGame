@@ -1,0 +1,2393 @@
+{
+  "schema": "cogame.mechanism-comparison.v1",
+  "inputDigest": "e9e615d30b67d83af3aaf996068c0784fe77b6ec0caef3dd4645453a487533fb",
+  "innerMethod": "pure-nash",
+  "pythonVersion": "3.12.14",
+  "repeats": 3,
+  "players": [
+    "provider",
+    "partner"
+  ],
+  "parameter": {
+    "id": "completion-payment",
+    "meaning": "双方完成协作时，组织者向提供方支付的奖励",
+    "unit": "实验收益单位",
+    "range": [
+      0,
+      10
+    ]
+  },
+  "budget": "32/5",
+  "outside": {
+    "provider": {
+      "action": "exit",
+      "payoff": "35/8"
+    },
+    "partner": {
+      "action": "exit",
+      "payoff": 2
+    }
+  },
+  "objective": {
+    "meaning": "实现合作的项目价值减去组织者实际支付",
+    "paymentCost": 1
+  },
+  "primarySelection": "highest-objective",
+  "steps": {
+    "coarse": "1",
+    "local": "1/20",
+    "reference": "1/200"
+  },
+  "necessaryIntervals": [
+    [
+      "27/8",
+      "32/5"
+    ]
+  ],
+  "continuousInfeasibilityCertified": false,
+  "preparationMs": 3.1254,
+  "budgetScope": "maximum-promised-payment",
+  "timing": "同进程，每次独立执行，含筛选、内层求解与汇总，不含配置验证及文件读写；单位毫秒",
+  "versions": {
+    "grid": {
+      "version": "grid",
+      "considered": 11,
+      "innerSolves": 11,
+      "pruned": 0,
+      "pruningReasons": {},
+      "multipleEquilibriaObserved": 7,
+      "selectionChangesFeasibility": 3,
+      "selections": {
+        "highest-objective": {
+          "feasibleCount": 3,
+          "best": {
+            "x": "4",
+            "actions": [
+              "participate",
+              "participate"
+            ],
+            "payoffs": {
+              "provider": "5",
+              "partner": "5"
+            },
+            "payments": {
+              "provider": "4",
+              "partner": "0"
+            },
+            "objective": "8",
+            "cooperation": true,
+            "exitShortfalls": {
+              "provider": "0",
+              "partner": "0"
+            },
+            "feasible": true
+          },
+          "observedRejected": {
+            "noncooperation": 4,
+            "budget": 4
+          },
+          "gapToReference": "5/8",
+          "referenceComparison": "compared"
+        },
+        "lowest-objective": {
+          "feasibleCount": 0,
+          "best": null,
+          "observedRejected": {
+            "noncooperation": 11,
+            "budget": 4
+          },
+          "gapToReference": null,
+          "referenceComparison": "neither-grid-has-feasible-point"
+        }
+      },
+      "refinedBrackets": [],
+      "elapsedMs": 1.124,
+      "candidates": [
+        {
+          "x": "0",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "0",
+          "equilibriumCount": 1,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "1",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "1",
+          "equilibriumCount": 1,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "2",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "2",
+          "equilibriumCount": 1,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "3",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "3",
+          "equilibriumCount": 1,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "4",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "4",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "5",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "4",
+                "partner": "0"
+              },
+              "objective": "8",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "5",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "5",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "6",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "5",
+                "partner": "0"
+              },
+              "objective": "7",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "6",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "6",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "7",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "6",
+                "partner": "0"
+              },
+              "objective": "6",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "7",
+          "pruned": null,
+          "budgetExcess": "3/5",
+          "commitment": "7",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "8",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "7",
+                "partner": "0"
+              },
+              "objective": "5",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "8",
+          "pruned": null,
+          "budgetExcess": "8/5",
+          "commitment": "8",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "9",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "8",
+                "partner": "0"
+              },
+              "objective": "4",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "9",
+          "pruned": null,
+          "budgetExcess": "13/5",
+          "commitment": "9",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "10",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "9",
+                "partner": "0"
+              },
+              "objective": "3",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "10",
+          "pruned": null,
+          "budgetExcess": "18/5",
+          "commitment": "10",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "11",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "10",
+                "partner": "0"
+              },
+              "objective": "2",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        }
+      ],
+      "runsMs": [
+        1.3206,
+        1.124,
+        1.091
+      ]
+    },
+    "screen": {
+      "version": "screen",
+      "considered": 11,
+      "innerSolves": 3,
+      "pruned": 8,
+      "pruningReasons": {
+        "cooperation-exit-bounds": 4,
+        "budget": 4
+      },
+      "multipleEquilibriaObserved": 3,
+      "selectionChangesFeasibility": 3,
+      "selections": {
+        "highest-objective": {
+          "feasibleCount": 3,
+          "best": {
+            "x": "4",
+            "actions": [
+              "participate",
+              "participate"
+            ],
+            "payoffs": {
+              "provider": "5",
+              "partner": "5"
+            },
+            "payments": {
+              "provider": "4",
+              "partner": "0"
+            },
+            "objective": "8",
+            "cooperation": true,
+            "exitShortfalls": {
+              "provider": "0",
+              "partner": "0"
+            },
+            "feasible": true
+          },
+          "observedRejected": {},
+          "gapToReference": "5/8",
+          "referenceComparison": "compared"
+        },
+        "lowest-objective": {
+          "feasibleCount": 0,
+          "best": null,
+          "observedRejected": {
+            "noncooperation": 3
+          },
+          "gapToReference": null,
+          "referenceComparison": "neither-grid-has-feasible-point"
+        }
+      },
+      "refinedBrackets": [],
+      "elapsedMs": 0.376,
+      "candidates": [
+        {
+          "x": "0",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "1",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "2",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "3",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "4",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "4",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "5",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "4",
+                "partner": "0"
+              },
+              "objective": "8",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "5",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "5",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "6",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "5",
+                "partner": "0"
+              },
+              "objective": "7",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "6",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "6",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "7",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "6",
+                "partner": "0"
+              },
+              "objective": "6",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "7",
+          "pruned": "budget",
+          "budgetExcess": "3/5",
+          "selected": {}
+        },
+        {
+          "x": "8",
+          "pruned": "budget",
+          "budgetExcess": "8/5",
+          "selected": {}
+        },
+        {
+          "x": "9",
+          "pruned": "budget",
+          "budgetExcess": "13/5",
+          "selected": {}
+        },
+        {
+          "x": "10",
+          "pruned": "budget",
+          "budgetExcess": "18/5",
+          "selected": {}
+        }
+      ],
+      "runsMs": [
+        0.5074,
+        0.376,
+        0.3745
+      ]
+    },
+    "refine": {
+      "version": "refine",
+      "considered": 49,
+      "innerSolves": 23,
+      "pruned": 26,
+      "pruningReasons": {
+        "cooperation-exit-bounds": 11,
+        "budget": 15
+      },
+      "multipleEquilibriaObserved": 23,
+      "selectionChangesFeasibility": 23,
+      "selections": {
+        "highest-objective": {
+          "feasibleCount": 23,
+          "best": {
+            "x": "17/5",
+            "actions": [
+              "participate",
+              "participate"
+            ],
+            "payoffs": {
+              "provider": "22/5",
+              "partner": "5"
+            },
+            "payments": {
+              "provider": "17/5",
+              "partner": "0"
+            },
+            "objective": "43/5",
+            "cooperation": true,
+            "exitShortfalls": {
+              "provider": "0",
+              "partner": "0"
+            },
+            "feasible": true
+          },
+          "observedRejected": {},
+          "gapToReference": "1/40",
+          "referenceComparison": "compared"
+        },
+        "lowest-objective": {
+          "feasibleCount": 0,
+          "best": null,
+          "observedRejected": {
+            "noncooperation": 23
+          },
+          "gapToReference": null,
+          "referenceComparison": "neither-grid-has-feasible-point"
+        }
+      },
+      "refinedBrackets": [
+        [
+          "3",
+          "4"
+        ],
+        [
+          "6",
+          "7"
+        ]
+      ],
+      "elapsedMs": 3.3185,
+      "candidates": [
+        {
+          "x": "0",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "1",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "2",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "3",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "61/20",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "31/10",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "63/20",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "16/5",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "13/4",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "33/10",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "67/20",
+          "pruned": "cooperation-exit-bounds",
+          "budgetExcess": "0",
+          "selected": {}
+        },
+        {
+          "x": "17/5",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "17/5",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "22/5",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "17/5",
+                "partner": "0"
+              },
+              "objective": "43/5",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "69/20",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "69/20",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "89/20",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "69/20",
+                "partner": "0"
+              },
+              "objective": "171/20",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "7/2",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "7/2",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "9/2",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "7/2",
+                "partner": "0"
+              },
+              "objective": "17/2",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "71/20",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "71/20",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "91/20",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "71/20",
+                "partner": "0"
+              },
+              "objective": "169/20",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "18/5",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "18/5",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "23/5",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "18/5",
+                "partner": "0"
+              },
+              "objective": "42/5",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "73/20",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "73/20",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "93/20",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "73/20",
+                "partner": "0"
+              },
+              "objective": "167/20",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "37/10",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "37/10",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "47/10",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "37/10",
+                "partner": "0"
+              },
+              "objective": "83/10",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "15/4",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "15/4",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "19/4",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "15/4",
+                "partner": "0"
+              },
+              "objective": "33/4",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "19/5",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "19/5",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "24/5",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "19/5",
+                "partner": "0"
+              },
+              "objective": "41/5",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "77/20",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "77/20",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "97/20",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "77/20",
+                "partner": "0"
+              },
+              "objective": "163/20",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "39/10",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "39/10",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "49/10",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "39/10",
+                "partner": "0"
+              },
+              "objective": "81/10",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "79/20",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "79/20",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "99/20",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "79/20",
+                "partner": "0"
+              },
+              "objective": "161/20",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "4",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "4",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "5",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "4",
+                "partner": "0"
+              },
+              "objective": "8",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "5",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "5",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "6",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "5",
+                "partner": "0"
+              },
+              "objective": "7",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "6",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "6",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "7",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "6",
+                "partner": "0"
+              },
+              "objective": "6",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "121/20",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "121/20",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "141/20",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "121/20",
+                "partner": "0"
+              },
+              "objective": "119/20",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "61/10",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "61/10",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "71/10",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "61/10",
+                "partner": "0"
+              },
+              "objective": "59/10",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "123/20",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "123/20",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "143/20",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "123/20",
+                "partner": "0"
+              },
+              "objective": "117/20",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "31/5",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "31/5",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "36/5",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "31/5",
+                "partner": "0"
+              },
+              "objective": "29/5",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "25/4",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "25/4",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "29/4",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "25/4",
+                "partner": "0"
+              },
+              "objective": "23/4",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "63/10",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "63/10",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "73/10",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "63/10",
+                "partner": "0"
+              },
+              "objective": "57/10",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "127/20",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "127/20",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "147/20",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "127/20",
+                "partner": "0"
+              },
+              "objective": "113/20",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "32/5",
+          "pruned": null,
+          "budgetExcess": "0",
+          "commitment": "32/5",
+          "equilibriumCount": 2,
+          "selected": {
+            "highest-objective": {
+              "actions": [
+                "participate",
+                "participate"
+              ],
+              "payoffs": {
+                "provider": "37/5",
+                "partner": "5"
+              },
+              "payments": {
+                "provider": "32/5",
+                "partner": "0"
+              },
+              "objective": "28/5",
+              "cooperation": true,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": true
+            },
+            "lowest-objective": {
+              "actions": [
+                "exit",
+                "exit"
+              ],
+              "payoffs": {
+                "provider": "35/8",
+                "partner": "2"
+              },
+              "payments": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "objective": "0",
+              "cooperation": false,
+              "exitShortfalls": {
+                "provider": "0",
+                "partner": "0"
+              },
+              "feasible": false
+            }
+          }
+        },
+        {
+          "x": "129/20",
+          "pruned": "budget",
+          "budgetExcess": "1/20",
+          "selected": {}
+        },
+        {
+          "x": "13/2",
+          "pruned": "budget",
+          "budgetExcess": "1/10",
+          "selected": {}
+        },
+        {
+          "x": "131/20",
+          "pruned": "budget",
+          "budgetExcess": "3/20",
+          "selected": {}
+        },
+        {
+          "x": "33/5",
+          "pruned": "budget",
+          "budgetExcess": "1/5",
+          "selected": {}
+        },
+        {
+          "x": "133/20",
+          "pruned": "budget",
+          "budgetExcess": "1/4",
+          "selected": {}
+        },
+        {
+          "x": "67/10",
+          "pruned": "budget",
+          "budgetExcess": "3/10",
+          "selected": {}
+        },
+        {
+          "x": "27/4",
+          "pruned": "budget",
+          "budgetExcess": "7/20",
+          "selected": {}
+        },
+        {
+          "x": "34/5",
+          "pruned": "budget",
+          "budgetExcess": "2/5",
+          "selected": {}
+        },
+        {
+          "x": "137/20",
+          "pruned": "budget",
+          "budgetExcess": "9/20",
+          "selected": {}
+        },
+        {
+          "x": "69/10",
+          "pruned": "budget",
+          "budgetExcess": "1/2",
+          "selected": {}
+        },
+        {
+          "x": "139/20",
+          "pruned": "budget",
+          "budgetExcess": "11/20",
+          "selected": {}
+        },
+        {
+          "x": "7",
+          "pruned": "budget",
+          "budgetExcess": "3/5",
+          "selected": {}
+        },
+        {
+          "x": "8",
+          "pruned": "budget",
+          "budgetExcess": "8/5",
+          "selected": {}
+        },
+        {
+          "x": "9",
+          "pruned": "budget",
+          "budgetExcess": "13/5",
+          "selected": {}
+        },
+        {
+          "x": "10",
+          "pruned": "budget",
+          "budgetExcess": "18/5",
+          "selected": {}
+        }
+      ],
+      "runsMs": [
+        3.3907,
+        3.3185,
+        2.8783
+      ]
+    },
+    "reference": {
+      "version": "reference",
+      "considered": 2001,
+      "innerSolves": 2001,
+      "pruned": 0,
+      "pruningReasons": {},
+      "multipleEquilibriaObserved": 1326,
+      "selectionChangesFeasibility": 606,
+      "selections": {
+        "highest-objective": {
+          "feasibleCount": 606,
+          "best": {
+            "x": "27/8",
+            "actions": [
+              "participate",
+              "participate"
+            ],
+            "payoffs": {
+              "provider": "35/8",
+              "partner": "5"
+            },
+            "payments": {
+              "provider": "27/8",
+              "partner": "0"
+            },
+            "objective": "69/8",
+            "cooperation": true,
+            "exitShortfalls": {
+              "provider": "0",
+              "partner": "0"
+            },
+            "feasible": true
+          },
+          "observedRejected": {
+            "noncooperation": 675,
+            "budget": 720
+          },
+          "gapToReference": "0",
+          "referenceComparison": "compared"
+        },
+        "lowest-objective": {
+          "feasibleCount": 0,
+          "best": null,
+          "observedRejected": {
+            "noncooperation": 2001,
+            "budget": 720
+          },
+          "gapToReference": null,
+          "referenceComparison": "neither-grid-has-feasible-point"
+        }
+      },
+      "refinedBrackets": [],
+      "elapsedMs": 267.5108,
+      "runsMs": [
+        291.0237,
+        267.5108,
+        256.2196
+      ]
+    }
+  }
+}

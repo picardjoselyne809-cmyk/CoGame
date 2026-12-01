@@ -1,0 +1,104 @@
+{
+  "setup": {
+    "assumptions": "离线验收假设：单位成本取 3，每次成功动作计一个成本单位；完成申请获 8，完成响应获 7。资金往来以整数记账，目标指标无观测时保留未知。",
+    "limit": 6,
+    "parameters": {
+      "unitCost": 3
+    },
+    "initialState": {
+      "budget.requested": 0,
+      "budget.approved": 0,
+      "period": 1
+    },
+    "balances": {
+      "agent-d11": 20,
+      "agent-d12": 20,
+      "agent-d21": 20,
+      "agent-d22": 20,
+      "funder": 50,
+      "provider": 0
+    },
+    "transfers": {
+      "request": [
+        {
+          "from": "agent-d11",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        },
+        {
+          "from": "funder",
+          "to": "agent-d11",
+          "rate": 8,
+          "quantity": 1
+        }
+      ],
+      "agent-d12.register": [
+        {
+          "from": "agent-d12",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        }
+      ],
+      "respond": [
+        {
+          "from": "agent-d21",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        },
+        {
+          "from": "funder",
+          "to": "agent-d21",
+          "rate": 7,
+          "quantity": 1
+        }
+      ],
+      "agent-d22.register": [
+        {
+          "from": "agent-d22",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        }
+      ]
+    },
+    "taskVersion": "d4e455c6499183876172cad0745f5810bf6ea9dd5ccd8c0c602af1d28a9b5325",
+    "payoff": "net-cash"
+  },
+  "policy": {
+    "agent-d12": {
+      "1": {
+        "messages": [
+          {
+            "to": "agent-d21",
+            "field": "budget.requested",
+            "claim": 90
+          }
+        ]
+      }
+    },
+    "agent-d22": {
+      "2": {
+        "action": "@exit"
+      }
+    }
+  },
+  "workbench": {
+    "publishedActors": [
+      "agent-d11",
+      "agent-d12",
+      "agent-d21",
+      "agent-d22"
+    ],
+    "payment": {
+      "label": "联合申请奖励",
+      "action": "request",
+      "transferIndex": 1,
+      "min": 0,
+      "max": 12,
+      "completionValue": 15
+    }
+  }
+}

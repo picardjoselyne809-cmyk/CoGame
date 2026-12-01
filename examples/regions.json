@@ -1,0 +1,213 @@
+{
+  "regions": [
+    {
+      "id": "r1",
+      "name": "区域1"
+    },
+    {
+      "id": "r2",
+      "name": "区域2"
+    }
+  ],
+  "units": [
+    {
+      "id": "u1",
+      "name": "协调中心1"
+    },
+    {
+      "id": "d11",
+      "name": "规划1"
+    },
+    {
+      "id": "d12",
+      "name": "执行1"
+    },
+    {
+      "id": "u2",
+      "name": "协调中心2"
+    },
+    {
+      "id": "d21",
+      "name": "规划2"
+    },
+    {
+      "id": "d22",
+      "name": "执行2"
+    }
+  ],
+  "parties": [
+    {
+      "id": "partner",
+      "name": "协作机构"
+    }
+  ],
+  "relations": [
+    {
+      "type": "located",
+      "from": "u1",
+      "to": "r1"
+    },
+    {
+      "type": "grant",
+      "from": "r1",
+      "to": "u1",
+      "permission": "act"
+    },
+    {
+      "type": "member",
+      "from": "d11",
+      "to": "u1"
+    },
+    {
+      "type": "located",
+      "from": "d11",
+      "to": "r1"
+    },
+    {
+      "type": "member",
+      "from": "d12",
+      "to": "u1"
+    },
+    {
+      "type": "located",
+      "from": "d12",
+      "to": "r1"
+    },
+    {
+      "type": "located",
+      "from": "u2",
+      "to": "r2"
+    },
+    {
+      "type": "grant",
+      "from": "r2",
+      "to": "u2",
+      "permission": "review"
+    },
+    {
+      "type": "member",
+      "from": "d21",
+      "to": "u2"
+    },
+    {
+      "type": "located",
+      "from": "d21",
+      "to": "r2"
+    },
+    {
+      "type": "member",
+      "from": "d22",
+      "to": "u2"
+    },
+    {
+      "type": "located",
+      "from": "d22",
+      "to": "r2"
+    },
+    {
+      "type": "collaborates",
+      "from": "partner",
+      "to": "d11"
+    }
+  ],
+  "agents": [
+    {
+      "id": "agent-d11",
+      "entity": "d11",
+      "duties": [
+        "提出方案"
+      ],
+      "visible": [
+        "period"
+      ],
+      "private": {
+        "estimate": 11
+      },
+      "task": {
+        "goals": [],
+        "resources": [],
+        "actions": [],
+        "constraints": []
+      }
+    },
+    {
+      "id": "agent-d12",
+      "entity": "d12",
+      "duties": [
+        "执行已授权任务"
+      ],
+      "visible": [
+        "period"
+      ],
+      "private": {
+        "estimate": 12
+      },
+      "task": {
+        "goals": [],
+        "resources": [],
+        "actions": [],
+        "constraints": []
+      }
+    },
+    {
+      "id": "agent-d21",
+      "entity": "d21",
+      "duties": [
+        "提出方案"
+      ],
+      "visible": [
+        "period"
+      ],
+      "private": {
+        "estimate": 21
+      },
+      "task": {
+        "goals": [],
+        "resources": [],
+        "actions": [],
+        "constraints": []
+      }
+    },
+    {
+      "id": "agent-d22",
+      "entity": "d22",
+      "duties": [
+        "执行已授权任务"
+      ],
+      "visible": [
+        "period"
+      ],
+      "private": {
+        "estimate": 22
+      },
+      "task": {
+        "goals": [],
+        "resources": [],
+        "actions": [],
+        "constraints": []
+      }
+    }
+  ],
+  "environment": {
+    "information": {
+      "period": 1
+    },
+    "budgets": [
+      {
+        "id": "shared",
+        "amount": 100,
+        "users": [
+          "d11",
+          "d21"
+        ]
+      }
+    ],
+    "allocations": [
+      {
+        "item": "联合任务",
+        "bearer": "d11",
+        "beneficiary": "d21"
+      }
+    ]
+  }
+}

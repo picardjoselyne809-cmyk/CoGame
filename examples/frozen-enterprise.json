@@ -1,0 +1,872 @@
+{
+  "actors": [
+    {
+      "actor": "agent-d11",
+      "entity": {
+        "id": "d11",
+        "kind": "units",
+        "name": "供应1"
+      },
+      "evidence": [
+        {
+          "access": "*",
+          "digest": "adfa93e93a4b0add6860643d5738b52a0259cfd2e3b2c45cd9c7228fb1d0dabf",
+          "end": null,
+          "entity": "d11",
+          "field": "动作",
+          "id": "524bb362f49c0f2dc4a47cbc2d48ea12ed498533127d7ab9dc6fefe36a3d81e0",
+          "kind": "直接事实",
+          "locator": "正文行1",
+          "path": "action-enterprise.txt",
+          "published": "2025-01-01",
+          "quote": "报价预留产能",
+          "source": "离线测试规程",
+          "start": null,
+          "topic": "政策制度",
+          "url": null,
+          "value": "报价预留产能"
+        }
+      ],
+      "grants": [
+        {
+          "from": "r1",
+          "permission": "act",
+          "to": "u1",
+          "type": "grant"
+        }
+      ],
+      "notes": [
+        {
+          "access": "*",
+          "basis": "524bb362f49c0f2dc4a47cbc2d48ea12ed498533127d7ab9dc6fefe36a3d81e0",
+          "field": "动作",
+          "kind": "直接事实",
+          "period": null,
+          "unit": null,
+          "value": "报价预留产能"
+        }
+      ],
+      "proposal": {
+        "actions": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d11/actions",
+            "status": "待确认推断",
+            "value": {
+              "after": [],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "capacity.offered",
+                  "value": 30
+                }
+              ],
+              "id": "request",
+              "issuer": "r1",
+              "label": "报价预留产能",
+              "observers": [
+                "agent-d11",
+                "agent-d21",
+                "agent-d12",
+                "agent-d22"
+              ],
+              "permission": "act"
+            },
+            "labelBasis": [
+              "524bb362f49c0f2dc4a47cbc2d48ea12ed498533127d7ab9dc6fefe36a3d81e0"
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d11/constraints",
+            "status": "待确认推断",
+            "value": {
+              "op": "<=",
+              "state": "capacity.committed",
+              "value": 30
+            }
+          }
+        ],
+        "costs": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d11/costs",
+            "status": "待确认推断",
+            "value": {
+              "parameter": "unitCost"
+            }
+          }
+        ],
+        "exit": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d11/exit",
+            "status": "待确认推断",
+            "value": "拒绝订单"
+          }
+        ],
+        "goals": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d11/goals",
+            "status": "待确认推断",
+            "value": {
+              "direction": "maximize",
+              "metric": "按期交付件数"
+            }
+          }
+        ],
+        "information": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d11/information",
+            "status": "待确认推断",
+            "value": "period"
+          }
+        ],
+        "partners": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d11/partners",
+            "status": "待确认推断",
+            "value": {
+              "actor": "agent-d21",
+              "request": "request",
+              "response": "respond"
+            }
+          }
+        ],
+        "resources": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d11/resources",
+            "status": "待确认推断",
+            "value": {
+              "amount": 30,
+              "pool": "lineHours"
+            }
+          }
+        ]
+      },
+      "relations": [
+        {
+          "from": "d11",
+          "to": "u1",
+          "type": "member"
+        },
+        {
+          "from": "d11",
+          "to": "r1",
+          "type": "located"
+        },
+        {
+          "from": "partner",
+          "to": "d11",
+          "type": "collaborates"
+        }
+      ],
+      "retrieval": [
+        {
+          "access": [
+            "agent-d11"
+          ],
+          "result": "已检索",
+          "source": "离线测试规程"
+        }
+      ],
+      "unspecified": [],
+      "visibleState": [
+        "period"
+      ]
+    },
+    {
+      "actor": "agent-d12",
+      "entity": {
+        "id": "d12",
+        "kind": "units",
+        "name": "销售1"
+      },
+      "evidence": [],
+      "grants": [
+        {
+          "from": "r1",
+          "permission": "act",
+          "to": "u1",
+          "type": "grant"
+        }
+      ],
+      "notes": [],
+      "proposal": {
+        "actions": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d12/actions",
+            "status": "待确认推断",
+            "value": {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "production.schedule1",
+                  "value": "recorded"
+                }
+              ],
+              "id": "agent-d12.register",
+              "issuer": "r1",
+              "label": "编制排期1",
+              "observers": [
+                "agent-d12"
+              ],
+              "permission": "act"
+            },
+            "labelBasis": []
+          }
+        ],
+        "constraints": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d12/constraints",
+            "status": "待确认推断",
+            "value": {
+              "op": ">",
+              "state": "capacity.offered",
+              "value": 0
+            }
+          }
+        ],
+        "costs": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d12/costs",
+            "status": "待确认推断",
+            "value": {
+              "parameter": "unitCost"
+            }
+          }
+        ],
+        "exit": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d12/exit",
+            "status": "待确认推断",
+            "value": "停止本轮参与"
+          }
+        ],
+        "goals": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d12/goals",
+            "status": "待确认推断",
+            "value": {
+              "direction": "maximize",
+              "metric": "排产及时率"
+            }
+          }
+        ],
+        "information": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d12/information",
+            "status": "待确认推断",
+            "value": "request"
+          }
+        ],
+        "partners": [],
+        "resources": []
+      },
+      "relations": [
+        {
+          "from": "d12",
+          "to": "u1",
+          "type": "member"
+        },
+        {
+          "from": "d12",
+          "to": "r1",
+          "type": "located"
+        }
+      ],
+      "retrieval": [],
+      "unspecified": [],
+      "visibleState": [
+        "period"
+      ]
+    },
+    {
+      "actor": "agent-d21",
+      "entity": {
+        "id": "d21",
+        "kind": "units",
+        "name": "供应2"
+      },
+      "evidence": [],
+      "grants": [
+        {
+          "from": "r2",
+          "permission": "review",
+          "to": "u2",
+          "type": "grant"
+        }
+      ],
+      "notes": [],
+      "proposal": {
+        "actions": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/actions",
+            "status": "待确认推断",
+            "value": {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "capacity.committed",
+                  "value": 20
+                }
+              ],
+              "id": "respond",
+              "issuer": "r2",
+              "label": "复核交期并接受产能",
+              "observers": [
+                "agent-d11",
+                "agent-d21"
+              ],
+              "permission": "review"
+            },
+            "labelBasis": []
+          }
+        ],
+        "constraints": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/constraints",
+            "status": "待确认推断",
+            "value": {
+              "op": "<=",
+              "state": "capacity.committed",
+              "value": 20
+            }
+          }
+        ],
+        "costs": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/costs",
+            "status": "待确认推断",
+            "value": {
+              "parameter": "unitCost"
+            }
+          }
+        ],
+        "exit": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/exit",
+            "status": "待确认推断",
+            "value": "拒绝订单"
+          }
+        ],
+        "goals": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/goals",
+            "status": "待确认推断",
+            "value": {
+              "direction": "maximize",
+              "metric": "按期交付件数"
+            }
+          }
+        ],
+        "information": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/information",
+            "status": "待确认推断",
+            "value": "request"
+          }
+        ],
+        "partners": [],
+        "resources": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d21/resources",
+            "status": "待确认推断",
+            "value": {
+              "amount": 20,
+              "pool": "lineHours"
+            }
+          }
+        ]
+      },
+      "relations": [
+        {
+          "from": "d21",
+          "to": "u2",
+          "type": "member"
+        },
+        {
+          "from": "d21",
+          "to": "r2",
+          "type": "located"
+        }
+      ],
+      "retrieval": [],
+      "unspecified": [],
+      "visibleState": [
+        "period"
+      ]
+    },
+    {
+      "actor": "agent-d22",
+      "entity": {
+        "id": "d22",
+        "kind": "units",
+        "name": "销售2"
+      },
+      "evidence": [],
+      "grants": [
+        {
+          "from": "r2",
+          "permission": "review",
+          "to": "u2",
+          "type": "grant"
+        }
+      ],
+      "notes": [],
+      "proposal": {
+        "actions": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d22/actions",
+            "status": "待确认推断",
+            "value": {
+              "after": [
+                "request"
+              ],
+              "effects": [
+                {
+                  "op": "set",
+                  "state": "production.schedule2",
+                  "value": "recorded"
+                }
+              ],
+              "id": "agent-d22.register",
+              "issuer": "r2",
+              "label": "编制排期2",
+              "observers": [
+                "agent-d22"
+              ],
+              "permission": "review"
+            },
+            "labelBasis": []
+          }
+        ],
+        "constraints": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d22/constraints",
+            "status": "待确认推断",
+            "value": {
+              "op": ">",
+              "state": "capacity.offered",
+              "value": 0
+            }
+          }
+        ],
+        "costs": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d22/costs",
+            "status": "待确认推断",
+            "value": {
+              "parameter": "unitCost"
+            }
+          }
+        ],
+        "exit": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d22/exit",
+            "status": "待确认推断",
+            "value": "停止本轮参与"
+          }
+        ],
+        "goals": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d22/goals",
+            "status": "待确认推断",
+            "value": {
+              "direction": "maximize",
+              "metric": "排产及时率"
+            }
+          }
+        ],
+        "information": [
+          {
+            "basis": [],
+            "origin": "task:/assumptions/proposals/agent-d22/information",
+            "status": "待确认推断",
+            "value": "request"
+          }
+        ],
+        "partners": [],
+        "resources": []
+      },
+      "relations": [
+        {
+          "from": "d22",
+          "to": "u2",
+          "type": "member"
+        },
+        {
+          "from": "d22",
+          "to": "r2",
+          "type": "located"
+        }
+      ],
+      "retrieval": [],
+      "unspecified": [],
+      "visibleState": [
+        "period"
+      ]
+    }
+  ],
+  "asOf": "2025-06-01",
+  "assumptions": {
+    "events": [
+      {
+        "at": {
+          "after": "request",
+          "before": "respond"
+        },
+        "effects": [
+          {
+            "op": "add",
+            "state": "capacity.offered",
+            "value": -5
+          }
+        ],
+        "id": "maintenance",
+        "observers": [
+          "agent-d11",
+          "agent-d21"
+        ],
+        "probability": 0.1,
+        "status": "用户假设"
+      }
+    ],
+    "parameters": {
+      "unitCost": {
+        "range": [
+          2,
+          5
+        ],
+        "status": "用户假设",
+        "unit": "元/件",
+        "value": null
+      }
+    },
+    "proposals": {
+      "agent-d11": {
+        "actions": [
+          {
+            "after": [],
+            "effects": [
+              {
+                "op": "set",
+                "state": "capacity.offered",
+                "value": 30
+              }
+            ],
+            "id": "request",
+            "issuer": "r1",
+            "label": "报价预留产能",
+            "observers": [
+              "agent-d11",
+              "agent-d21",
+              "agent-d12",
+              "agent-d22"
+            ],
+            "permission": "act"
+          }
+        ],
+        "constraints": [
+          {
+            "op": "<=",
+            "state": "capacity.committed",
+            "value": 30
+          }
+        ],
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "exit": [
+          "拒绝订单"
+        ],
+        "goals": [
+          {
+            "direction": "maximize",
+            "metric": "按期交付件数"
+          }
+        ],
+        "information": [
+          "period"
+        ],
+        "partners": [
+          {
+            "actor": "agent-d21",
+            "request": "request",
+            "response": "respond"
+          }
+        ],
+        "resources": [
+          {
+            "amount": 30,
+            "pool": "lineHours"
+          }
+        ]
+      },
+      "agent-d12": {
+        "actions": [
+          {
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "op": "set",
+                "state": "production.schedule1",
+                "value": "recorded"
+              }
+            ],
+            "id": "agent-d12.register",
+            "issuer": "r1",
+            "label": "编制排期1",
+            "observers": [
+              "agent-d12"
+            ],
+            "permission": "act"
+          }
+        ],
+        "constraints": [
+          {
+            "op": ">",
+            "state": "capacity.offered",
+            "value": 0
+          }
+        ],
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "exit": [
+          "停止本轮参与"
+        ],
+        "goals": [
+          {
+            "direction": "maximize",
+            "metric": "排产及时率"
+          }
+        ],
+        "information": [
+          "request"
+        ],
+        "partners": [],
+        "resources": []
+      },
+      "agent-d21": {
+        "actions": [
+          {
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "op": "set",
+                "state": "capacity.committed",
+                "value": 20
+              }
+            ],
+            "id": "respond",
+            "issuer": "r2",
+            "label": "复核交期并接受产能",
+            "observers": [
+              "agent-d11",
+              "agent-d21"
+            ],
+            "permission": "review"
+          }
+        ],
+        "constraints": [
+          {
+            "op": "<=",
+            "state": "capacity.committed",
+            "value": 20
+          }
+        ],
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "exit": [
+          "拒绝订单"
+        ],
+        "goals": [
+          {
+            "direction": "maximize",
+            "metric": "按期交付件数"
+          }
+        ],
+        "information": [
+          "request"
+        ],
+        "partners": [],
+        "resources": [
+          {
+            "amount": 20,
+            "pool": "lineHours"
+          }
+        ]
+      },
+      "agent-d22": {
+        "actions": [
+          {
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "op": "set",
+                "state": "production.schedule2",
+                "value": "recorded"
+              }
+            ],
+            "id": "agent-d22.register",
+            "issuer": "r2",
+            "label": "编制排期2",
+            "observers": [
+              "agent-d22"
+            ],
+            "permission": "review"
+          }
+        ],
+        "constraints": [
+          {
+            "op": ">",
+            "state": "capacity.offered",
+            "value": 0
+          }
+        ],
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "exit": [
+          "停止本轮参与"
+        ],
+        "goals": [
+          {
+            "direction": "maximize",
+            "metric": "排产及时率"
+          }
+        ],
+        "information": [
+          "request"
+        ],
+        "partners": [],
+        "resources": []
+      }
+    },
+    "resources": [
+      {
+        "capacity": 100,
+        "id": "lineHours",
+        "unit": "工时"
+      }
+    ],
+    "termination": [
+      {
+        "op": ">=",
+        "state": "capacity.committed",
+        "value": 20
+      }
+    ]
+  },
+  "brief": "协商有限生产工时，兼顾交付量与履约成本。",
+  "confirmedBy": "agent-d12",
+  "events": [
+    {
+      "at": {
+        "after": "request",
+        "before": "respond"
+      },
+      "effects": [
+        {
+          "op": "add",
+          "state": "capacity.offered",
+          "value": -5
+        }
+      ],
+      "id": "maintenance",
+      "observers": [
+        "agent-d11",
+        "agent-d21"
+      ],
+      "probability": 0.1,
+      "status": "用户假设"
+    }
+  ],
+  "parameters": {
+    "unitCost": {
+      "range": [
+        2,
+        5
+      ],
+      "status": "用户假设",
+      "unit": "元/件",
+      "value": null,
+      "handling": "interval"
+    }
+  },
+  "resources": [
+    {
+      "capacity": 100,
+      "id": "lineHours",
+      "unit": "工时"
+    }
+  ],
+  "revision": 1,
+  "schema": "cogame.task.v1",
+  "task": "c474e339f5d540cab5b2dcea8d9c3256",
+  "termination": [
+    {
+      "op": ">=",
+      "state": "capacity.committed",
+      "value": 20
+    }
+  ],
+  "timing": {
+    "dependencies": "actions[].value.after",
+    "mode": "partial-order"
+  },
+  "version": "76ba88d478f011c27e50b6efad9a40fb1fdbc02b2bffeeb111790a6fd1483865",
+  "visibility": {
+    "effects": "actions[].value.observers",
+    "evidence": "source-acl"
+  },
+  "questions": [],
+  "assessmentScope": "trusted-engine",
+  "solveStatus": "interval"
+}

@@ -1,0 +1,248 @@
+{
+  "brief": "在两个区域间分配共享预算，扩大联合项目覆盖。",
+  "when": "2025-06-01",
+  "assumptions": {
+    "proposals": {
+      "agent-d11": {
+        "goals": [
+          {
+            "metric": "联合项目覆盖人数",
+            "direction": "maximize"
+          }
+        ],
+        "actions": [
+          {
+            "id": "request",
+            "label": "申请共享预算",
+            "issuer": "r1",
+            "permission": "act",
+            "after": [],
+            "effects": [
+              {
+                "state": "budget.requested",
+                "op": "set",
+                "value": 30
+              }
+            ],
+            "observers": [
+              "agent-d11",
+              "agent-d21",
+              "agent-d12",
+              "agent-d22"
+            ]
+          }
+        ],
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "resources": [
+          {
+            "pool": "shared",
+            "amount": 30
+          }
+        ],
+        "constraints": [
+          {
+            "state": "budget.approved",
+            "op": "<=",
+            "value": 30
+          }
+        ],
+        "partners": [
+          {
+            "actor": "agent-d21",
+            "request": "request",
+            "response": "respond"
+          }
+        ],
+        "information": [
+          "period"
+        ],
+        "exit": [
+          "撤回联合申请"
+        ]
+      },
+      "agent-d21": {
+        "goals": [
+          {
+            "metric": "联合项目覆盖人数",
+            "direction": "maximize"
+          }
+        ],
+        "actions": [
+          {
+            "id": "respond",
+            "label": "审批联合项目拨款",
+            "issuer": "r2",
+            "permission": "review",
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "state": "budget.approved",
+                "op": "set",
+                "value": 20
+              }
+            ],
+            "observers": [
+              "agent-d11",
+              "agent-d21"
+            ]
+          }
+        ],
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "resources": [
+          {
+            "pool": "shared",
+            "amount": 20
+          }
+        ],
+        "constraints": [
+          {
+            "state": "budget.approved",
+            "op": "<=",
+            "value": 20
+          }
+        ],
+        "partners": [],
+        "information": [
+          "request"
+        ],
+        "exit": [
+          "撤回联合申请"
+        ]
+      },
+      "agent-d12": {
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "goals": [
+          {
+            "metric": "登记及时率",
+            "direction": "maximize"
+          }
+        ],
+        "actions": [
+          {
+            "id": "agent-d12.register",
+            "label": "登记项目1",
+            "issuer": "r1",
+            "permission": "act",
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "state": "project.registration1",
+                "op": "set",
+                "value": "recorded"
+              }
+            ],
+            "observers": [
+              "agent-d12"
+            ]
+          }
+        ],
+        "resources": [],
+        "constraints": [
+          {
+            "state": "budget.requested",
+            "op": ">",
+            "value": 0
+          }
+        ],
+        "partners": [],
+        "information": [
+          "request"
+        ],
+        "exit": [
+          "停止本轮参与"
+        ]
+      },
+      "agent-d22": {
+        "costs": [
+          {
+            "parameter": "unitCost"
+          }
+        ],
+        "goals": [
+          {
+            "metric": "登记及时率",
+            "direction": "maximize"
+          }
+        ],
+        "actions": [
+          {
+            "id": "agent-d22.register",
+            "label": "登记项目2",
+            "issuer": "r2",
+            "permission": "review",
+            "after": [
+              "request"
+            ],
+            "effects": [
+              {
+                "state": "project.registration2",
+                "op": "set",
+                "value": "recorded"
+              }
+            ],
+            "observers": [
+              "agent-d22"
+            ]
+          }
+        ],
+        "resources": [],
+        "constraints": [
+          {
+            "state": "budget.requested",
+            "op": ">",
+            "value": 0
+          }
+        ],
+        "partners": [],
+        "information": [
+          "request"
+        ],
+        "exit": [
+          "停止本轮参与"
+        ]
+      }
+    },
+    "resources": [
+      {
+        "id": "shared",
+        "capacity": 100,
+        "unit": "预算单位"
+      }
+    ],
+    "parameters": {
+      "unitCost": {
+        "value": null,
+        "range": [
+          2,
+          5
+        ],
+        "unit": "元/人",
+        "status": "用户假设"
+      }
+    },
+    "events": [],
+    "termination": [
+      {
+        "state": "budget.approved",
+        "op": ">=",
+        "value": 20
+      }
+    ]
+  }
+}

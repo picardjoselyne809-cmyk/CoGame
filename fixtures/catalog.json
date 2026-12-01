@@ -1,0 +1,69 @@
+[
+  {
+    "entity": "d11",
+    "published": "2025-01-10",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "access": "*",
+    "topic": "财务",
+    "kind": "直接事实",
+    "field": "年度总支出",
+    "format": "csv",
+    "path": "report-a.csv",
+    "source": "测试年报 A"
+  },
+  {
+    "entity": "d11",
+    "published": "2025-01-10",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "access": "*",
+    "topic": "财务",
+    "kind": "直接事实",
+    "field": "年度总支出",
+    "format": "csv",
+    "path": "report-b.csv",
+    "source": "测试年报 B"
+  },
+  {
+    "entity": "d11",
+    "published": "2025-01-10",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "access": [
+      "agent-d11"
+    ],
+    "topic": "财务",
+    "kind": "直接事实",
+    "field": "年度总支出",
+    "format": "csv",
+    "path": "restricted.csv",
+    "source": "限制传阅标题"
+  },
+  {
+    "entity": "d21",
+    "published": "2025-01-10",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "access": "*",
+    "topic": "财务",
+    "kind": "直接事实",
+    "field": "年度总支出",
+    "format": "csv",
+    "path": "namesake.csv",
+    "source": "同名机构测试报告"
+  },
+  {
+    "entity": "d11",
+    "published": "2025-12-01",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "access": "*",
+    "topic": "财务",
+    "kind": "直接事实",
+    "field": "年度总支出",
+    "format": "csv",
+    "path": "later.csv",
+    "source": "未来报告"
+  }
+]

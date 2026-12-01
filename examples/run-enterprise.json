@@ -1,0 +1,104 @@
+{
+  "setup": {
+    "assumptions": "离线验收假设：单位成本取 3，每次成功动作计一个成本单位；完成申请获 8，完成响应获 7。资金往来以整数记账，目标指标无观测时保留未知。",
+    "limit": 6,
+    "parameters": {
+      "unitCost": 3
+    },
+    "initialState": {
+      "capacity.offered": 0,
+      "capacity.committed": 0,
+      "period": 1
+    },
+    "balances": {
+      "agent-d11": 20,
+      "agent-d12": 20,
+      "agent-d21": 20,
+      "agent-d22": 20,
+      "funder": 50,
+      "provider": 0
+    },
+    "transfers": {
+      "request": [
+        {
+          "from": "agent-d11",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        },
+        {
+          "from": "funder",
+          "to": "agent-d11",
+          "rate": 8,
+          "quantity": 1
+        }
+      ],
+      "agent-d12.register": [
+        {
+          "from": "agent-d12",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        }
+      ],
+      "respond": [
+        {
+          "from": "agent-d21",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        },
+        {
+          "from": "funder",
+          "to": "agent-d21",
+          "rate": 7,
+          "quantity": 1
+        }
+      ],
+      "agent-d22.register": [
+        {
+          "from": "agent-d22",
+          "to": "provider",
+          "parameter": "unitCost",
+          "quantity": 1
+        }
+      ]
+    },
+    "taskVersion": "76ba88d478f011c27e50b6efad9a40fb1fdbc02b2bffeeb111790a6fd1483865",
+    "payoff": "net-cash"
+  },
+  "policy": {
+    "agent-d12": {
+      "1": {
+        "messages": [
+          {
+            "to": "agent-d21",
+            "field": "capacity.offered",
+            "claim": 90
+          }
+        ]
+      }
+    },
+    "agent-d22": {
+      "2": {
+        "action": "@exit"
+      }
+    }
+  },
+  "workbench": {
+    "publishedActors": [
+      "agent-d11",
+      "agent-d12",
+      "agent-d21",
+      "agent-d22"
+    ],
+    "payment": {
+      "label": "产能承诺补贴",
+      "action": "respond",
+      "transferIndex": 1,
+      "min": 0,
+      "max": 12,
+      "completionValue": 15
+    }
+  }
+}
