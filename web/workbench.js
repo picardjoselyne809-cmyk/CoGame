@@ -1,14 +1,12 @@
 // Compose the existing task controls and the evidence intake without copying either workflow.
 document.title='CoGame · 协作实验工作台'
-const testSession=new URLSearchParams(location.search).get('test')
-if(testSession){const banner=document.createElement('p');banner.textContent='正在记录用户测试：'+testSession+'。完成后请回到测试记录页保存反馈和研究快照。';document.body.prepend(banner)}
 const old=[...document.querySelectorAll('body > section')]
 const titles=['任务与角色','资料与证据','任务草案','博弈与算法','实验比较','报告与追问']
 const shell=document.createElement('main')
 shell.className='workbench-shell'
 shell.innerHTML='<header><div class="workbench-topline"><a class="workbench-brand" href="/">CoGame<span>COOPERATION, EXPLAINED.</span></a><a class="back-home" href="/">← 返回首页</a></div><div class="eyebrow">COGAME LAB / 协作实验室</div><h1>多主体实验工作台</h1><p class="workbench-intro">从证据到选择，让每一步协作都有迹可循。</p><div id="session"></div></header><nav aria-label="工作区"></nav><div id="notice" aria-live="polite"></div><div id="panels"></div>'
 document.body.prepend(shell)
-const testingLink=document.createElement('a');testingLink.href='/testing';testingLink.textContent='用户测试与案例库';shell.querySelector('.workbench-topline').append(testingLink)
+const historyLink=document.createElement('a');historyLink.href='/history';historyLink.textContent='我的研究';shell.querySelector('.workbench-topline').append(historyLink)
 document.querySelector('body > h1')?.remove()
 document.querySelector('body > a')?.remove()
 const panels=titles.map((name,i)=>{
@@ -234,6 +232,7 @@ function table(dest,headers,rows){
 }
 bind('connect',async()=>{
  const r=await service('/roles');el('identity').textContent='当前角色　'+r.viewer
+ try{const me=await service('/account/me');el('identity').textContent=me.username+' · 当前角色 '+r.viewer}catch{}
  el('inspectActor').replaceChildren(...r.roles.map(a=>new Option(a.entity.name+' · '+a.agent,a.agent)))
  el('roster').replaceChildren(...r.roles.map(a=>node('p',a.entity.name+' · '+a.agent+'　'+a.relations.filter(x=>['member','located'].includes(x.type)).map(x=>x.to).join(' / '))))
  choices(await service('/model/options'));syncEvidence()
@@ -243,6 +242,8 @@ bind('connect',async()=>{
  el('scenarioSelect').value=selected?.id||'';el('scenarioMode').value=selected?.evidenceMode||'synthetic';scenarioBindings()
  const capabilities=await service('/research/options')
  el('autoStatus').textContent='公开搜索：'+(capabilities.searchConfigured?(capabilities.searchKeyConfigured?'已配置':'缺少密钥'):'未配置')+'；研究模型：'+(capabilities.modelConfigured?'已配置':'未配置')
+ const previous=new URLSearchParams(location.search).get('research')
+ if(previous){const job=await service('/research/read',{run:previous});el('brief').value=job.description;el('when').value=job.asOf;watchAuto(job)}
 })
 function researchTopics(){
  const topics=el('researchTopics').value.split(/\r?\n|[,，]/).map(x=>x.trim()).filter(Boolean)

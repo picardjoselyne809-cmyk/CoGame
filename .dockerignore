@@ -20,4 +20,6 @@
 !fixtures/**
 !web/
 !web/**
+!scripts/
+!scripts/export_usage.py
 **/__pycache__/

@@ -5,6 +5,7 @@ import mimetypes
 import os
 import secrets
 import subprocess
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
 from pathlib import Path
@@ -20,7 +21,6 @@ from co.search_provider import CatalogSearchProvider, CompositeSearchProvider, H
 from co.research_pipeline import ResearchPipeline
 from co.web_research import public_sources_config
 from co.accounts import Accounts
-from co.user_testing import UserTesting
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
 
@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def run(config, catalog_path, db, port, model_config=None,deployment=None,import_db=None,search_provider=None,account_login=False,public_origin=None):
+    require(not (deployment and account_login),'多用户账号模式不能混用独立加密部署配置')
     if public_origin:
         parsed=urlsplit(public_origin)
         require(parsed.scheme=='https' and parsed.hostname and not parsed.username and not parsed.password
@@ -84,7 +85,6 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
     workbench=Workbench(interaction)
     agents_runtime=AgentRuntime(store, roles, models)
     research_pipeline=ResearchPipeline(store,roles,public_sources_config(search_spec),model_spec.get('research'))
-    user_testing=UserTesting(store,research_pipeline)
     if boundary:
         credentials=json.loads(os.environ[boundary.cfg['tokensEnv']])
         require(set(credentials)==set(boundary.report_keys),'每个部署角色必须有独立导出密钥')
@@ -97,13 +97,27 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
         tokens = {secrets.token_urlsafe(24):a for a in agents}
     previews = {}
     accounts=Accounts(store,agents[0]) if account_login else None
-    if public_origin and not accounts.exists():
+    if public_origin and not accounts.exists() and os.environ.get('COGAME_ADMIN_USERNAME') and os.environ.get('COGAME_ADMIN_PASSWORD'):
         username=os.environ.get('COGAME_ADMIN_USERNAME','')
         password=os.environ.get('COGAME_ADMIN_PASSWORD','')
         require(username and password,'首次托管启动须设置管理员账号环境变量')
         initial=accounts.authenticate(username,password,setup=True)
         accounts.logout(initial)
     mutations=Lock()
+    original=(store,models,tasks,interaction,workbench,agents_runtime,research_pipeline,previews)
+    contexts={}
+    def context_for(user):
+        if not user or user['legacy']:return original
+        if user['id'] not in contexts:
+            directory=Path(db).resolve().parent/'users';directory.mkdir(exist_ok=True)
+            workspace=Evidence(directory/(user['id']+'.sqlite'),catalog,catalog_path.parent if catalog_path else ROOT,None,
+                               CompositeSearchProvider(providers) if len(providers)>1 else providers[0])
+            services=LLMService(model_spec,workspace)
+            user_tasks=Tasks(workspace,roles,[dict(id=b['id'],capacity=b['amount'],users=b['users']) for b in config_data['environment']['budgets']],services)
+            user_interaction=Interaction(user_tasks,services,presets)
+            contexts[user['id']]=(workspace,services,user_tasks,user_interaction,Workbench(user_interaction),
+                AgentRuntime(workspace,roles,services),ResearchPipeline(workspace,roles,public_sources_config(search_spec),model_spec.get('research')), {})
+        return contexts[user['id']]
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,fmt,*args):
@@ -128,12 +142,14 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
         def do_GET(self):
             path=self.path.partition('?')[0]
             if path=='/healthz':return self.reply({'ok':True})
-            if accounts and path=='/auth/status':return self.reply({'initialized':accounts.exists()})
+            if accounts and path=='/auth/status':return self.reply({'initialized':accounts.exists(),'registrationOpen':True})
             if accounts and path=='/login':return self.reply((ROOT/'web/login.html').read_bytes(),mime='text/html; charset=utf-8')
-            if accounts and path in ('/workbench','/tasks','/intake','/testing') and not accounts.viewer(self.session_token()):
+            if accounts and path in ('/workbench','/tasks','/intake','/history') and not accounts.viewer(self.session_token()):
                 self.send_response(302);self.send_header('Location','/login');self.end_headers();return
-            if path in ('/testing','/testing.js'):
-                return self.reply((ROOT/'web'/('testing.html' if path=='/testing' else 'testing.js')).read_bytes(),mime='text/html; charset=utf-8' if path=='/testing' else 'text/javascript; charset=utf-8')
+            if accounts and path in ('/workbench','/tasks','/intake','/history'):
+                accounts.record(accounts.user(self.session_token()),dict(action='page-view',path=path))
+            if path in ('/history','/history.js'):
+                return self.reply((ROOT/'web'/('history.html' if path=='/history' else 'history.js')).read_bytes(),mime='text/html; charset=utf-8' if path=='/history' else 'text/javascript; charset=utf-8')
             if path in ('/','/welcome','/welcome/') or path.startswith('/welcome/assets/'):
                 welcome=(ROOT/'dist/welcome').resolve()
                 asset=(welcome/'index.html' if path in ('/','/welcome','/welcome/')
@@ -161,13 +177,14 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
 
         def do_POST(self):
             with mutations:
+                started=time.monotonic()
+                user=accounts.user(self.session_token()) if accounts else None
                 self.handle_post()
-                tid=self.headers.get('X-CoGame-Test','')
-                auth=self.headers.get('Authorization','')
-                viewer=accounts.viewer(self.session_token()) if accounts else tokens.get(auth[7:]) if auth.startswith('Bearer ') else None
-                if tid and hasattr(self,'test_response'):
-                    try:user_testing.record_request(tid,viewer,self.path,*self.test_response)
-                    except ValueError:pass
+                user=user or (accounts.user(self.session_token()) if accounts else None)
+                if user and hasattr(self,'test_response'):
+                    status,content=self.test_response
+                    refs={k:content[k] for k in ('id','run','version','status','stage') if isinstance(content,dict) and isinstance(content.get(k),(str,int))}
+                    accounts.record(user,dict(action='request',path=self.path,status=status,durationMs=round((time.monotonic()-started)*1000),references=refs))
 
         def handle_post(self):
             if accounts and self.path.startswith('/auth/'):
@@ -180,9 +197,9 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
                     suffix='; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if boundary or public_origin else '')
                     if self.path=='/auth/logout':
                         accounts.logout(self.session_token());return self.reply({'ok':True},cookie='cogame_session=; Max-Age=0'+suffix)
-                    require(self.path in ('/auth/login','/auth/setup'),'未知认证操作')
+                    require(self.path in ('/auth/login','/auth/setup','/auth/register'),'未知认证操作')
                     if self.path=='/auth/setup':require(not public_origin and self.client_address[0] in ('127.0.0.1','::1'),'首次账号须在本机初始化')
-                    token=accounts.authenticate(p.get('username'),p.get('password'),self.path=='/auth/setup',self.client_address[0])
+                    token=accounts.authenticate(p.get('username'),p.get('password'),self.path=='/auth/setup',self.client_address[0],register=self.path=='/auth/register')
                     return self.reply({'ok':True},cookie='cogame_session='+token+'; Max-Age=28800'+suffix)
                 except Exception as exc:return self.reply({'error':str(exc)},400)
             auth=self.headers.get('Authorization','')
@@ -192,12 +209,20 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
                 if origin and origin!=(public_origin or ('https://' if boundary else 'http://')+self.headers.get('Host','')):return self.reply({'error':'请求来源不匹配'},403)
             if not viewer:
                 return self.reply({'error':'角色凭证无效'},403)
+            user=accounts.user(self.session_token()) if accounts else None
+            store,models,tasks,interaction,workbench,agents_runtime,research_pipeline,previews=context_for(user)
             try:
                 n = int(self.headers.get('Content-Length',0))
                 require(0<n<=6_000_000,'请求大小无效')
                 p = json.loads(self.rfile.read(n))
                 if self.path.startswith('/testing/'):
-                    return self.reply(user_testing.handle(self.path[9:],p,viewer))
+                    return self.reply({'error':'此入口已停用，请使用正常研究工作台和我的研究'},404)
+                if self.path=='/account/me':
+                    return self.reply({'username':user['username'] if user else viewer})
+                if self.path=='/research/history':
+                    return self.reply(research_pipeline.history(viewer))
+                if self.path=='/research/feedback':
+                    return self.reply(research_pipeline.feedback(p,viewer))
                 if self.path=='/research/options':
                     return self.reply(research_pipeline.capabilities())
                 if self.path=='/research/start':

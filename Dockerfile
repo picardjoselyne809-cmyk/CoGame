@@ -18,6 +18,7 @@ COPY examples ./examples
 COPY fixtures ./fixtures
 COPY web ./web
 COPY hosted.py ./
+COPY scripts/export_usage.py ./scripts/export_usage.py
 COPY --from=frontend /build/dist ./dist
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 EXPOSE 10000

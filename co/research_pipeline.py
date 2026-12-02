@@ -27,6 +27,21 @@ class ResearchPipeline:
         self.lock=RLock();self.active=set()
         with store.connection() as c:
             c.execute('CREATE TABLE IF NOT EXISTS research_runs (id TEXT PRIMARY KEY, owner TEXT, body TEXT)')
+            c.execute('CREATE TABLE IF NOT EXISTS research_feedback (id TEXT PRIMARY KEY,run TEXT,owner TEXT,created_at TEXT,body TEXT)')
+
+    def history(self,viewer):
+        with self.store.connection() as c:
+            rows=c.execute('SELECT body FROM research_runs WHERE owner=? ORDER BY rowid DESC',(viewer,)).fetchall()
+            feedback=c.execute('SELECT id,run,created_at,body FROM research_feedback WHERE owner=? ORDER BY rowid',(viewer,)).fetchall()
+        return dict(records=[{k:job.get(k) for k in ('id','description','asOf','scenario','status','stage','updatedAt','createdAt','parentRun')} for job in map(lambda r:json.loads(r[0]),rows)],
+                    feedback=[dict(id=r[0],run=r[1],createdAt=r[2],**json.loads(r[3])) for r in feedback])
+
+    def feedback(self,p,viewer):
+        self.read(p['run'],viewer)
+        text=p.get('text');require(isinstance(text,str) and 1<=len(text.strip())<=6000,'反馈需要1至6000字')
+        entry=dict(id=uuid4().hex,run=p['run'],createdAt=datetime.now(timezone.utc).isoformat(),text=text.strip())
+        with self.store.connection() as c:c.execute('INSERT INTO research_feedback VALUES (?,?,?,?,?)',(entry['id'],entry['run'],viewer,entry['createdAt'],json.dumps(dict(text=entry['text']),ensure_ascii=False)))
+        return entry
 
     def capabilities(self):
         import os
@@ -68,6 +83,7 @@ class ResearchPipeline:
                 '请确认这段事件描述可发送到已配置搜索与研究模型服务')
         allow=p.get('allowSynthetic',False);require(type(allow) is bool,'假设模拟授权无效')
         job=dict(id=uuid4().hex,owner=viewer,status='queued',stage=0,description=brief.strip(),asOf=when,
+                 createdAt=datetime.now(timezone.utc).isoformat(),
                  scenario=scenario,allowSynthetic=allow,shareDescription=True,plans=plans,
                  queue=[dict(actor=a,round=0,query=brief.strip()[:240]+' '+ ' '.join(plan['terms'][:3]))
                         for a,plan in plans.items()],
