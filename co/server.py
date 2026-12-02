@@ -20,6 +20,7 @@ from co.search_provider import CatalogSearchProvider, CompositeSearchProvider, H
 from co.research_pipeline import ResearchPipeline
 from co.web_research import public_sources_config
 from co.accounts import Accounts
+from co.user_testing import UserTesting
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
 
@@ -83,6 +84,7 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
     workbench=Workbench(interaction)
     agents_runtime=AgentRuntime(store, roles, models)
     research_pipeline=ResearchPipeline(store,roles,public_sources_config(search_spec),model_spec.get('research'))
+    user_testing=UserTesting(store,research_pipeline)
     if boundary:
         credentials=json.loads(os.environ[boundary.cfg['tokensEnv']])
         require(set(credentials)==set(boundary.report_keys),'每个部署角色必须有独立导出密钥')
@@ -114,6 +116,7 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
             except Exception:return ''
 
         def reply(self, content, status=200, mime='application/json; charset=utf-8',cookie=None):
+            self.test_response=(status,content)
             body = content if isinstance(content,bytes) else json.dumps(content,ensure_ascii=False).encode()
             self.send_response(status)
             self.send_header('Content-Type',mime)
@@ -127,8 +130,10 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
             if path=='/healthz':return self.reply({'ok':True})
             if accounts and path=='/auth/status':return self.reply({'initialized':accounts.exists()})
             if accounts and path=='/login':return self.reply((ROOT/'web/login.html').read_bytes(),mime='text/html; charset=utf-8')
-            if accounts and path in ('/workbench','/tasks','/intake') and not accounts.viewer(self.session_token()):
+            if accounts and path in ('/workbench','/tasks','/intake','/testing') and not accounts.viewer(self.session_token()):
                 self.send_response(302);self.send_header('Location','/login');self.end_headers();return
+            if path in ('/testing','/testing.js'):
+                return self.reply((ROOT/'web'/('testing.html' if path=='/testing' else 'testing.js')).read_bytes(),mime='text/html; charset=utf-8' if path=='/testing' else 'text/javascript; charset=utf-8')
             if path in ('/','/welcome','/welcome/') or path.startswith('/welcome/assets/'):
                 welcome=(ROOT/'dist/welcome').resolve()
                 asset=(welcome/'index.html' if path in ('/','/welcome','/welcome/')
@@ -157,6 +162,12 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
         def do_POST(self):
             with mutations:
                 self.handle_post()
+                tid=self.headers.get('X-CoGame-Test','')
+                auth=self.headers.get('Authorization','')
+                viewer=accounts.viewer(self.session_token()) if accounts else tokens.get(auth[7:]) if auth.startswith('Bearer ') else None
+                if tid and hasattr(self,'test_response'):
+                    try:user_testing.record_request(tid,viewer,self.path,*self.test_response)
+                    except ValueError:pass
 
         def handle_post(self):
             if accounts and self.path.startswith('/auth/'):
@@ -185,6 +196,8 @@ def run(config, catalog_path, db, port, model_config=None,deployment=None,import
                 n = int(self.headers.get('Content-Length',0))
                 require(0<n<=6_000_000,'请求大小无效')
                 p = json.loads(self.rfile.read(n))
+                if self.path.startswith('/testing/'):
+                    return self.reply(user_testing.handle(self.path[9:],p,viewer))
                 if self.path=='/research/options':
                     return self.reply(research_pipeline.capabilities())
                 if self.path=='/research/start':

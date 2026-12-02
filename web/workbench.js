@@ -1,11 +1,14 @@
 // Compose the existing task controls and the evidence intake without copying either workflow.
 document.title='CoGame · 协作实验工作台'
+const testSession=new URLSearchParams(location.search).get('test')
+if(testSession){const banner=document.createElement('p');banner.textContent='正在记录用户测试：'+testSession+'。完成后请回到测试记录页保存反馈和研究快照。';document.body.prepend(banner)}
 const old=[...document.querySelectorAll('body > section')]
 const titles=['任务与角色','资料与证据','任务草案','博弈与算法','实验比较','报告与追问']
 const shell=document.createElement('main')
 shell.className='workbench-shell'
 shell.innerHTML='<header><div class="workbench-topline"><a class="workbench-brand" href="/">CoGame<span>COOPERATION, EXPLAINED.</span></a><a class="back-home" href="/">← 返回首页</a></div><div class="eyebrow">COGAME LAB / 协作实验室</div><h1>多主体实验工作台</h1><p class="workbench-intro">从证据到选择，让每一步协作都有迹可循。</p><div id="session"></div></header><nav aria-label="工作区"></nav><div id="notice" aria-live="polite"></div><div id="panels"></div>'
 document.body.prepend(shell)
+const testingLink=document.createElement('a');testingLink.href='/testing';testingLink.textContent='用户测试与案例库';shell.querySelector('.workbench-topline').append(testingLink)
 document.querySelector('body > h1')?.remove()
 document.querySelector('body > a')?.remove()
 const panels=titles.map((name,i)=>{

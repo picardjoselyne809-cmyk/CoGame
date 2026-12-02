@@ -54,7 +54,7 @@ function clearTicket(){ticket=null;el('acceptDiff').disabled=true}
 for(const k of ['editActor','editAction','instruction','version'])el(k).addEventListener('input',clearTicket)
 async function service(path,data={}){
  const credential=el('token').value
- const r=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+credential},body:JSON.stringify(data)})
+ const r=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+credential,'X-CoGame-Test':new URLSearchParams(location.search).get('test')||''},body:JSON.stringify(data)})
  const d=await r.json();if(credential!==el('token').value)throw Error('凭证已变更')
  if(!r.ok)throw Error(d.error);return d
 }
