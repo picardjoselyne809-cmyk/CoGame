@@ -9,10 +9,11 @@ import os
 import re
 import socket
 import ssl
-from urllib.parse import urlencode, urlsplit, urlunsplit
+from urllib.parse import urlencode, urlsplit, urlunsplit, parse_qsl
 from urllib.parse import urljoin
 import gzip
 import zlib
+import time
 from co.evidence import require
 from co.inputs import PageText
 
@@ -25,6 +26,7 @@ def public_target(url):
             and p.port in (None, 443), '公开来源必须为无凭证的 HTTPS 地址')
     addresses = list(dict.fromkeys(row[4][0] for row in socket.getaddrinfo(p.hostname, 443, type=socket.SOCK_STREAM)))
     require(addresses and all(ipaddress.ip_address(a).is_global for a in addresses), '公开检索禁止访问内网或保留地址')
+    addresses.sort(key=lambda a:ipaddress.ip_address(a).version)
     return p, addresses[0]
 
 
@@ -34,12 +36,38 @@ class PinnedHTTPS(http.client.HTTPSConnection):
         self.address = address
 
     def connect(self):
-        sock = socket.create_connection((self.address, 443), self.timeout)
-        try:
-            self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
-        except Exception:
-            sock.close()
-            raise
+        # Try other public DNS answers within one total connection budget.
+        addresses=[self.address];deadline=time.monotonic()+self.timeout;last=None
+        for index in range(4):
+            if index>=len(addresses):break
+            remaining=deadline-time.monotonic()
+            if remaining<=0:break
+            sock=None
+            try:
+                sock=socket.create_connection((addresses[index],443),min(8,remaining))
+                sock.settimeout(min(8,max(.1,deadline-time.monotonic())))
+                self.sock=self._context.wrap_socket(sock,server_hostname=self.host)
+                self.sock.settimeout(self.timeout)
+                return
+            except (OSError,TimeoutError) as exc:
+                if sock:sock.close()
+                last=exc
+                if index==0:
+                    resolved=list(dict.fromkeys(r[4][0] for r in socket.getaddrinfo(self.host,443,type=socket.SOCK_STREAM)))
+                    require(resolved and all(ipaddress.ip_address(a).is_global for a in resolved),'公开检索禁止访问内网或保留地址')
+                    addresses.extend(a for a in sorted(resolved,key=lambda a:ipaddress.ip_address(a).version) if a not in addresses)
+        if last:raise last
+        raise TimeoutError('public connection budget exhausted')
+
+
+def canonical_source_url(url):
+    """Drop known transient government WAF tokens, preserving functional query fields."""
+    p=urlsplit(url)
+    if p.hostname and (p.hostname=='gov.cn' or p.hostname.endswith('.gov.cn')):
+        query=urlencode([(k,v) for k,v in parse_qsl(p.query,keep_blank_values=True) if k.upper() not in ('COLLCC','LMCL')])
+        return urlunsplit((p.scheme,p.netloc,p.path,query,''))
+    return urlunsplit((p.scheme,p.netloc,p.path,p.query,''))
+
 
 
 class PublicReadError(ValueError):
@@ -65,7 +93,7 @@ def fetch_public(url, headers=None, _visited=None):
     connection = PinnedHTTPS(p.hostname, address)
     try:
         connection.request('GET', urlunsplit(('', '', p.path or '/', p.query, '')),
-                           headers={'User-Agent':'CoGame-Research/1.0','Accept-Encoding':'identity', **(headers or {})})
+                           headers={'User-Agent':'CoGame-Research/1.0','Accept-Encoding':'identity','Accept':'text/html,application/pdf,text/plain;q=0.9,*/*;q=0.5','Accept-Language':'zh-CN,zh;q=0.9', **(headers or {})})
         response = connection.getresponse()
         if response.status in (301,302,303,307,308):
             location=response.getheader('Location')

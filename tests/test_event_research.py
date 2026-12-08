@@ -159,7 +159,7 @@ class EventResearchTests(unittest.TestCase):
         job=service.advance(job['id'],'a')
         self.assertFalse(job['documents']);self.assertFalse(job['claims'])
         self.assertEqual(job['searches'][0]['statuses'][0]['code'],'background')
-        event=identify('武汉蔡甸孝感汉川汉江船舶排污')
+        event=identify('武汉蔡甸 — 孝感汉川汉江船舶排污')
         for title in ('汉江武汉段通航管理规定','汉江禁捕','水污染典型案例','武汉市水生态环境保护规划'):
             self.assertFalse(matches(event,dict(title=title,segments=[dict(text='武汉蔡甸汉江船舶排污')])) )
 
@@ -196,3 +196,38 @@ class EventResearchTests(unittest.TestCase):
         self.assertFalse(job['queue'])
         self.assertEqual(job['timeline']['rows'][0]['time'],'2026-07-21')
         self.assertIn('推定',service.read(job['id'],'a')['reportMarkdown'])
+
+    def test_public_connection_falls_back_and_keeps_tls_hostname(self):
+        from co.web_research import PinnedHTTPS
+        from unittest.mock import Mock
+        conn=PinnedHTTPS('example.gov.cn','1.1.1.1');sock=Mock();tls=Mock();conn._context=Mock();conn._context.wrap_socket.return_value=tls
+        with patch('co.web_research.socket.create_connection',side_effect=[TimeoutError(),sock]) as connect,patch('co.web_research.socket.getaddrinfo',return_value=[(2,1,6,'',('8.8.8.8',443))]):
+            conn.connect()
+        self.assertEqual(connect.call_count,2)
+        conn._context.wrap_socket.assert_called_once_with(sock,server_hostname='example.gov.cn')
+        self.assertIs(conn.sock,tls)
+
+    def test_failed_source_is_not_read_repeatedly_and_waf_urls_deduplicate(self):
+        from co.web_research import canonical_source_url
+        url='https://www.hanchuan.gov.cn/report?id=12&COLLCC=123&LMCL=abc'
+        self.assertEqual(canonical_source_url(url),'https://www.hanchuan.gov.cn/report?id=12')
+        calls=[]
+        def reader(url):calls.append(url);raise TimeoutError()
+        service=ResearchPipeline(self.store,self.roles,search=FakeSearch(),llm=FakeLLM(),reader=reader)
+        job=service.create(dict(description='测试县测试河水污染',when='2026-12-08',shareDescription=True),'a',auto=False)
+        for _ in range(12):job=service.advance(job['id'],'a')
+        self.assertEqual(len(calls),1)
+        self.assertTrue(any(x['code']=='read-failed-cached' for search in job['searches'] for x in search['statuses']))
+        self.assertEqual(job['status'],'stopped')
+        child=service.directed(dict(run=job['id'],directions=['chronology']),'a',auto=False)
+        self.assertFalse(child.get('sourceReadFailures'))
+        service.advance(child['id'],'a')
+        self.assertEqual(len(calls),2)
+
+    def test_unrelated_local_policies_are_not_archived(self):
+        from co.research_event import policy_relevant
+        event=identify('武汉蔡甸 — 孝感汉川汉江船舶排污')
+        for title in ('安康市汉江水质保护条例','汕尾市无废城市建设实施方案'):
+            self.assertFalse(policy_relevant(event,dict(title=title,segments=[dict(text='本市实施本条例。')])) )
+        self.assertTrue(policy_relevant(event,dict(title='中华人民共和国水污染防治法',segments=[])))
+        self.assertTrue(policy_relevant(event,dict(title='蔡甸区应急预案',segments=[])))

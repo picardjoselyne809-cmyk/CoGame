@@ -7,7 +7,7 @@ from threading import RLock, Thread
 from uuid import uuid4
 from co.evidence import require, day
 from co.scenarios import profile, research_plan, catalog
-from co.web_research import BraveSearch, ResearchDocuments, read_document, create_public_search
+from co.web_research import BraveSearch, canonical_source_url, ResearchDocuments, read_document, create_public_search
 from co.research_llm import ResearchLLM
 from co.research_evidence import validate_claims, assess_claims, DIMENSIONS
 from co.research_model import solve_model, validate_external
@@ -194,7 +194,7 @@ class ResearchPipeline:
             self._research(job)
         elif stage==2:
             if not any(d.get('researchScope')=='event' for d in job['documents']):
-                failed=sum(x['code']=='read-failed' for s in job['searches'] for x in s['statuses'])
+                failed=len({x.get('url') for s in job['searches'] for x in s['statuses'] if x['code'] in ('read-failed','read-failed-cached')})
                 self.stop(job,'当前搜索渠道未取得匹配本案的直接原文；其中 '+str(failed)+' 个候选链接读取失败。仅表示本轮检索或读取未完成，不证明事件不存在。请查看逐链接原因。已停止，不用其他案例替代。');self._save(job);return job
             job['assessment']=assess_claims(job['claims'],list(self.roles))
             job['stage']=3
@@ -228,7 +228,14 @@ class ResearchPipeline:
             if self.store.boundary:self.store.boundary.audit('public-research-search',dict(run=job['id'],actor=actor))
             try:
                 entries=[dict(url=url,title='补充公开原文') for url in work['urls']] if work.get('urls') else self.search.search(query,limit=5)
+                seen_urls=set()
                 for entry in entries:
+                    entry=dict(entry,url=canonical_source_url(entry['url']))
+                    if entry['url'] in seen_urls:continue
+                    seen_urls.add(entry['url'])
+                    previous=job.setdefault('sourceReadFailures',{}).get(entry['url'])
+                    if previous:
+                        statuses.append(dict(previous,code='read-failed-cached',reason=previous['reason']+'（本轮已失败，不重复读取）'));continue
                     try:
                         existing=next((d for d in job['documents'] if d['url']==entry['url']),None)
                         if existing:
@@ -240,6 +247,10 @@ class ResearchPipeline:
                             doc.update(title=entry.get('title',''),searchPublished=entry.get('published'),
                                        publicationStatus='detected' if doc.get('published') else 'unknown')
                             category='policy' if policy_document(doc) else 'event' if matches(job['event'],doc) else 'background'
+                            if category=='policy':
+                                from co.research_event import policy_relevant
+                                if not policy_relevant(job['event'],doc):
+                                    statuses.append(dict(code='unrelated-policy',url=doc['url'],reason='地方政策未匹配本案地域与水体'));continue
                             if category=='event' and getattr(self.llm,'supports_source',False):
                                 terms=job['event'].get('anchors',[])+job['event'].get('places',[])+job['event'].get('keywords',[])
                                 ranked=sorted(doc['segments'],key=lambda x:-sum(t in x['text'] for t in terms))
@@ -266,7 +277,8 @@ class ResearchPipeline:
                         statuses.append(dict(code='read',sourceId=doc['id'],url=doc['url']))
                     except Exception as exc:
                         from co.web_research import read_failure
-                        statuses.append(dict(code='read-failed',url=entry.get('url'),error=type(exc).__name__,reason=read_failure(exc)))
+                        failure=dict(code='read-failed',url=entry.get('url'),error=type(exc).__name__,reason=read_failure(exc))
+                        statuses.append(failure);job.setdefault('sourceReadFailures',{})[entry['url']]=failure
             except Exception as exc:
                 from urllib.error import HTTPError, URLError
                 reason=('search-count-invalid' if isinstance(exc,ValueError) and str(exc)=='单次搜索数量超限' else
@@ -466,6 +478,7 @@ class ResearchPipeline:
                          directedRequest=dict(directions=selected,question=question),queue=[],
                          documentLimit=min(100,len(parent['documents'])+20))
             child.pop('timeline',None)
+            child.pop('sourceReadFailures',None)
             child.pop('stopReason',None);child.pop('endedAt',None)
             for actor,plan in child['plans'].items():
                 for direction in selected or ['custom']:

@@ -45,6 +45,14 @@ def policy_document(doc):
     return bool(re.search(r'规定|条例|办法|预案|规划|实施方案|协议|细则|政策解读|防治法|保护法|法律|法规|印发.*通知',title))
 
 
+def policy_relevant(event,doc):
+    title=doc.get('title','')
+    if any(t in title for t in ('中华人民共和国','国务院','生态环境部')):return True
+    if any(t in title for t in event.get('places',[])):return True
+    text=' '.join(x['text'] for x in doc.get('segments',[]))
+    return any(t in text for t in event.get('anchors',[])) and any(t in text for t in event.get('places',[]))
+
+
 def matches(event,doc):
     title=doc.get('title','')
     if policy_document(doc) or any(x in title for x in ('政府工作报告','典型案例','整改情况的公示','禁捕')):return False
@@ -106,6 +114,6 @@ def markdown(job):
     out+=['','## 搜索与读取记录',f"执行 {len(job['searches'])} 次查询，读取 {len(job['documents'])} 份不同原文。未找到不等于资料不存在。"]
     for s in job['searches']:
         out.append(f"- 查询：{clean(s['query'])}")
-        names={'read':'已读取原文','unrelated-to-event':'未匹配本案实体或主题','read-failed':'读取失败','not-policy-document':'不是法律政策原文','document-limit':'达到原文数量上限','search-failed':'搜索调用失败'}
+        names={'read-failed-cached':'沿用本轮读取失败记录','separate-policy':'政策资料另列分析','unrelated-policy':'政策地域不匹配','background':'背景资料，非本案','other-event':'其他事件','read':'已读取原文','unrelated-to-event':'未匹配本案实体或主题','read-failed':'读取失败','not-policy-document':'不是法律政策原文','document-limit':'达到原文数量上限','search-failed':'搜索调用失败'}
         for item in s['statuses']:out.append(f"  - {clean(item.get('url'))}：{item.get('reason') or names.get(item['code'],item['code'])}")
     return '\n'.join(out)+'\n'
