@@ -11,8 +11,8 @@ from co.web_research import BraveSearch, ResearchDocuments, read_document, creat
 from co.research_llm import ResearchLLM
 from co.research_evidence import validate_claims, assess_claims, DIMENSIONS
 from co.research_model import solve_model, validate_external
-from co.research_timeline import validate_times, build_timeline
-from co.research_event import identify, matches, markdown
+from co.research_timeline import validate_times, build_timeline, extract_event_dates
+from co.research_event import identify, matches, markdown, policy_document
 
 TERMINAL={'completed','needs-input','failed','stopped'}
 
@@ -106,7 +106,7 @@ class ResearchPipeline:
         if 'event' not in job:
             job['event']=identify(job['description'])
             for d in job['documents']:
-                d['researchScope']='event' if matches(job['event'],d) else 'policy' if any(t in d.get('title','') for t in ('法','条例','预案','协议','规划','解读')) else 'background'
+                d['researchScope']='event' if matches(job['event'],d) else 'policy' if policy_document(d) else 'background'
             if job['status'] in TERMINAL:
                 job['endedAt']=job.get('updatedAt')
                 self._report(job)
@@ -239,18 +239,29 @@ class ResearchPipeline:
                             doc,raw=self.reader(entry['url'])
                             doc.update(title=entry.get('title',''),searchPublished=entry.get('published'),
                                        publicationStatus='detected' if doc.get('published') else 'unknown')
-                            if work.get('scope')!='policy' and not matches(job['event'],doc):
-                                statuses.append(dict(code='unrelated-to-event',url=doc['url']));continue
-                            if work.get('scope')=='policy' and not any(t in doc.get('title','') for t in ('法','条例','办法','预案','协议','规定','制度','规划','细则','通知','政策','解读')):
-                                statuses.append(dict(code='not-policy-document',url=doc['url']));continue
+                            category='policy' if policy_document(doc) else 'event' if matches(job['event'],doc) else 'background'
+                            if category=='event' and getattr(self.llm,'supports_source',False):
+                                terms=job['event'].get('anchors',[])+job['event'].get('places',[])+job['event'].get('keywords',[])
+                                ranked=sorted(doc['segments'],key=lambda x:-sum(t in x['text'] for t in terms))
+                                excerpts=[];remaining=18000
+                                for segment in ranked:
+                                    if remaining<=0:break
+                                    text=segment['text'][:min(3000,remaining)];excerpts.append(dict(segment,text=text));remaining-=len(text)
+                                result=self.llm.call('source',dict(event=job['event'],description=job['description'],document=dict(title=doc['title'],url=doc['url'],segments=excerpts)))
+                                if result.get('status')!='ok':
+                                    statuses.append(dict(code='source-model-failed',url=doc['url']));break
+                                assessment=result.get('data',{});category=assessment.get('category','background')
+                                quote=assessment.get('quote','')
+                                if category not in ('event','policy','other-event','background') or not isinstance(quote,str) or len(quote)<8 or not any(quote in x['text'] for x in doc['segments']):
+                                    category='background'
+                                doc['sourceAssessment']=dict(category=category,quote=quote,reason=str(assessment.get('reason',''))[:500])
+                            if category not in ('event','policy'):
+                                statuses.append(dict(code=category,url=doc['url'],reason=doc.get('sourceAssessment',{}).get('reason','名称、地点和主题不足以对应本案')));continue
+                            doc['researchScope']=category
                             doc=self.documents.archive(doc,raw)
                             job['documents'].append(doc)
-                        event_match=matches(job['event'],doc)
-                        if work.get('scope')=='policy' and not any(t in doc.get('title','') for t in ('法律','法规','法》','条例','办法','预案','协议','规定','制度','规划','细则','通知','政策','解读')) and not doc.get('title','').endswith('法'):
-                            statuses.append(dict(code='not-policy-document',url=doc['url']));continue
-                        if work.get('scope')!='policy' and not event_match:
-                            statuses.append(dict(code='unrelated-to-event',url=doc['url']));continue
-                        doc.setdefault('researchScope','policy' if work.get('scope')=='policy' else 'event')
+                        if doc.get('researchScope')!=work.get('scope','event'):
+                            statuses.append(dict(code='separate-policy' if doc.get('researchScope')=='policy' else 'different-source-scope',url=doc['url']));continue
                         documents.append(doc)
                         statuses.append(dict(code='read',sourceId=doc['id'],url=doc['url']))
                     except Exception as exc:
@@ -265,15 +276,17 @@ class ResearchPipeline:
                         'search-network-failed' if isinstance(exc,(URLError,TimeoutError)) else 'search-call-failed')
                 statuses.append(dict(code='search-failed',error=type(exc).__name__,reason=reason))
         job['searches'].append(dict(actor=actor,round=work['round'],query=work['query'],statuses=statuses))
-        if any(x['code'] in ('search-not-configured','search-failed','deployment-disabled') for x in statuses):
-            reasons={'search-not-configured':'尚未配置搜索服务','deployment-disabled':'当前部署禁用了搜索',
+        if any(x['code'] in ('search-not-configured','search-failed','deployment-disabled','source-model-failed') for x in statuses):
+            reasons={'source-model-failed':'事件归属判断模型调用失败','search-not-configured':'尚未配置搜索服务','deployment-disabled':'当前部署禁用了搜索',
                      'search-count-invalid':'搜索结果数量超过适配器限制（程序配置错误）','search-key-missing':'服务器缺少搜索密钥',
                      'search-auth-rejected':'搜索服务拒绝认证或权限不足','search-rate-limited':'搜索服务限流或配额受限',
                      'search-network-failed':'连接搜索服务超时或网络失败','search-call-failed':'搜索接口调用失败'}
-            failure=next(x for x in statuses if x['code'] in ('search-not-configured','search-failed','deployment-disabled'))
+            failure=next(x for x in statuses if x['code'] in ('search-not-configured','search-failed','deployment-disabled','source-model-failed'))
             self.stop(job,reasons.get(failure.get('reason',failure['code']),'搜索调用失败')+'，本次联网分析已停止。');return
         # A completed case may be extracted for calibration, but is not put into role decision memory.
         if documents:
+            fallback=extract_event_dates(documents,job['event']['name'])
+            job['temporalRecords']=list({r['id']:r for r in [*job.get('temporalRecords',[]),*fallback]}.values())
             projected=[]
             for d in documents:
                 ranked=sorted(d['segments'],key=lambda s:-sum(t in s['text'] for t in plan['terms']))

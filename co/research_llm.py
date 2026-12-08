@@ -22,7 +22,9 @@ temporalRecords逐项包含kind、time、precision、subject、sourceId、locato
 kind仅可为published/effective/amended/repealed/occurred/discovered/reported/notified/response/dispatched/controlled/terminated。
 分别记录文件发布、生效、修订、废止和事件发生、发现、上报、通报、响应、调度、控制、终止，不能相互替代。
 time使用YYYY、YYYY-MM、YYYY-MM-DD或YYYY-MM-DDTHH:MM，对应precision为year/month/day/minute。
-必须引用含完整年份及相应月日时间的原文，不从新闻发布时间补事件年份；“当日”“次日”无明确日期时放入gaps。
+优先引用含完整年份的原文。正文只有月日时，若同篇官方报道有明确的完整发布时间且正文为近期处置叙述、无往年回顾等冲突，可给出YYYY-MM-DD并标记dateBasis=publication-context、contextLocator、contextQuote（同篇完整发布时间原文）。
+正文另有明确年份上下文时使用dateBasis=explicit-context并提供contextLocator/contextQuote。不得只凭URL或搜索摘要补年份。
+不能确定年份时返回time=MM-DD、precision=month-day、dateBasis=year-unknown，保留原始月日。不要将当日、次日强行转成完整日期。
 未知生效或废止时间保留未知，不得据此认定现行有效。全文废止与条款修订需在subject中明确区分。
 documentId用于标识同一制度及版本，supersedes仅引用有依据的被替代文号。时间记录仅为待复核抽取，不自动授予政策适用性。'''
 
@@ -56,10 +58,14 @@ initial和effects是有限决策结果的明确近似，不能冒充连续污染
 EVENT_PROMPT='''从公开事件描述提取检索实体，只输出JSON对象：{locations:[地名],waterbodies:[河湖名]}。
 地名和河湖名必须逐字出现在输入中，不编造、不按末尾字数截取。武汉蔡甸应识别武汉、蔡甸；孝感汉川汉江应识别孝感、汉川、汉江。
 跨区域不是行政区名；汉江不能切成川汉江。省市区县层级名称可保留原文写法。不确定时返回空数组。'''
+SOURCE_PROMPT='''判定公开网页是否描述指定的同一次事件。只输出JSON：{category:event或policy或other-event或background,quote:原文片段,reason:理由}。
+同河流同地区同主题不代表同一事件。禁捕行动、往年整改公示、其他事故、典型案例汇编不能当成本案。
+规定、条例、办法、规划等为policy。部门年度工作方向为background。只有直接描述本案主体、行为和处置链条的报道可为event，必须给出原文可逐字找到的证据，不把用户描述当作网页事实。无法确定则background。'''
 
 
 class ResearchLLM:
     supports_event=True
+    supports_source=True
     def __init__(self, config, store):
         self.cfg = config or {}
         self.store = store
@@ -81,10 +87,10 @@ class ResearchLLM:
         if boundary:
             require(urlsplit(service['endpoint']).scheme == 'https', '部署研究模型需要HTTPS')
             boundary.audit('research-model-egress', dict(operation=operation))
-        require(operation in ('event','claims','model'), '未知研究模型操作')
+        require(operation in ('event','source','claims','model'), '未知研究模型操作')
         # The caller supplies ONLY original public documents and previously validated public claims.
         body = dict(model=service['model'], messages=[
-            dict(role='system',content=EVENT_PROMPT if operation=='event' else CLAIM_PROMPT if operation == 'claims' else MODEL_PROMPT),
+            dict(role='system',content=SOURCE_PROMPT if operation=='source' else EVENT_PROMPT if operation=='event' else CLAIM_PROMPT if operation == 'claims' else MODEL_PROMPT),
             dict(role='user',content=json.dumps(payload,ensure_ascii=False))],
             temperature=0, max_tokens=6000)
         headers={'Content-Type':'application/json'}

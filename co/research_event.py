@@ -40,9 +40,14 @@ def identify(description, extracted=None):
                 specific=bool(rivers and places),extraction='model-validated' if extracted else 'fallback-tokenized')
 
 
+def policy_document(doc):
+    title=doc.get('title','')
+    return bool(re.search(r'规定|条例|办法|预案|规划|实施方案|协议|细则|政策解读|防治法|保护法|法律|法规|印发.*通知',title))
+
+
 def matches(event,doc):
     title=doc.get('title','')
-    if any(x in title for x in ('总体规划','政府工作报告','实施方案','应急预案','管理办法','条例')):return False
+    if policy_document(doc) or any(x in title for x in ('政府工作报告','典型案例','整改情况的公示','禁捕')):return False
     body=' '.join(s['text'] for s in doc.get('segments',[]))
     text=title+' '+body
     return bool(event.get('anchors') and any(x in text for x in event['anchors'])
@@ -70,10 +75,12 @@ def markdown(job):
         if key in seen:continue
         seen.add(key);out.append(f"- {clean(c.get('statement'))}\n  - 原文：{clean(c['quote'])}\n  - 来源：{c.get('sourceUrl','')}；位置：{clean(c.get('locator'))}")
     if not seen:out.append('暂无可列出的本案事实摘录。')
-    out+=['','## 本案事件发展时间线','| 时间 | 事件 | 类型 | 来源 |','| --- | --- | --- | --- |']
+    out+=['','## 本案事件发展时间线','| 时间 | 事件 | 类型 | 日期依据 | 来源 |','| --- | --- | --- | --- | --- |']
     rows=job.get('timeline',{}).get('rows',[])
-    for r in rows:out.append(f"| {r['time']} | {clean(r['subject'])} | {r['label']} | {r['url']} |")
+    for r in rows:out.append(f"| {r['time']} | {clean(r['subject'])} | {r['label']} | {clean(r.get('dateBasis','原文完整日期'))} | {r['url']} |")
     if not rows:out.append('尚无带明确日期和本案原文依据的事件节点。')
+    contexts=list(dict.fromkeys((r.get('contextQuote',''),r.get('contextLocator',''),r['url']) for r in rows if r.get('contextQuote')))
+    for quote,locator,url in contexts:out.append(f'\n日期上下文：{clean(quote)}；位置：{clean(locator)}；来源：{url}')
     out+=['','## 法律政策单独分析','法律政策的发布、生效、修订及废止记录不计入本案事件时间线。适用性未知时保留未知。']
     laws=job.get('policyAnalysis',[])
     for d in laws:
