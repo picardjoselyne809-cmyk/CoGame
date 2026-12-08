@@ -50,7 +50,7 @@ class ResearchPipeline:
                     searchKeyConfigured=bool(self.search and (not hasattr(self.search,'key_env') or os.environ.get(self.search.key_env))),
                     modelConfigured=bool(getattr(self.llm,'cfg',{}).get('enabled')),
                     stages=['联网检索与原文','四角色研究','证据核验','模型草案','确定性求解与敏感性','结果报告'],
-                    limits=dict(searchRounds=2,resultsPerQuery=6,maxDocuments=30,maxAdvance=36),
+                    limits=dict(searchRounds=2,resultsPerQuery=5,maxDocuments=30,maxAdvance=36),
                     meaning='事件描述按授权发送至所配置服务；私人角色资料不进入此公共研究流程。')
 
     def _load(self,rid,viewer):
@@ -217,7 +217,7 @@ class ResearchPipeline:
             query=work['query']
             if self.store.boundary:self.store.boundary.audit('public-research-search',dict(run=job['id'],actor=actor))
             try:
-                entries=[dict(url=url,title='补充公开原文') for url in work['urls']] if work.get('urls') else self.search.search(query,limit=6)
+                entries=[dict(url=url,title='补充公开原文') for url in work['urls']] if work.get('urls') else self.search.search(query,limit=5)
                 for entry in entries:
                     try:
                         existing=next((d for d in job['documents'] if d['url']==entry['url']),None)
@@ -246,10 +246,21 @@ class ResearchPipeline:
                     except Exception as exc:
                         statuses.append(dict(code='read-failed',url=entry.get('url'),error=type(exc).__name__))
             except Exception as exc:
-                statuses.append(dict(code='search-failed',error=type(exc).__name__))
+                from urllib.error import HTTPError, URLError
+                reason=('search-count-invalid' if isinstance(exc,ValueError) and str(exc)=='单次搜索数量超限' else
+                        'search-key-missing' if isinstance(exc,ValueError) and '密钥' in str(exc) else
+                        'search-auth-rejected' if isinstance(exc,HTTPError) and exc.code in (401,403) else
+                        'search-rate-limited' if isinstance(exc,HTTPError) and exc.code==429 else
+                        'search-network-failed' if isinstance(exc,(URLError,TimeoutError)) else 'search-call-failed')
+                statuses.append(dict(code='search-failed',error=type(exc).__name__,reason=reason))
         job['searches'].append(dict(actor=actor,round=work['round'],query=work['query'],statuses=statuses))
         if any(x['code'] in ('search-not-configured','search-failed','deployment-disabled') for x in statuses):
-            self.stop(job,'搜索服务不可用或调用失败，本次联网分析已停止。');return
+            reasons={'search-not-configured':'尚未配置搜索服务','deployment-disabled':'当前部署禁用了搜索',
+                     'search-count-invalid':'搜索结果数量超过适配器限制（程序配置错误）','search-key-missing':'服务器缺少搜索密钥',
+                     'search-auth-rejected':'搜索服务拒绝认证或权限不足','search-rate-limited':'搜索服务限流或配额受限',
+                     'search-network-failed':'连接搜索服务超时或网络失败','search-call-failed':'搜索接口调用失败'}
+            failure=next(x for x in statuses if x['code'] in ('search-not-configured','search-failed','deployment-disabled'))
+            self.stop(job,reasons.get(failure.get('reason',failure['code']),'搜索调用失败')+'，本次联网分析已停止。');return
         # A completed case may be extracted for calibration, but is not put into role decision memory.
         if documents:
             projected=[]

@@ -1,6 +1,8 @@
 import json
 import threading
 import unittest
+from unittest.mock import patch
+from co.web_research import BaiduSearch, BraveSearch
 from co.research_event import identify,matches
 from co.research_pipeline import ResearchPipeline
 from co.research_timeline import validate_times
@@ -10,6 +12,25 @@ import tests.test_research_pipeline as fixtures
 
 class EventResearchTests(unittest.TestCase):
     setUp=fixtures.ResearchTests.setUp
+
+    def test_pipeline_uses_supported_limit_with_real_search_adapters(self):
+        class Response:
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def read(self,*args):return json.dumps({'references':[{'url':'https://example.gov.cn/report','title':'测试河污染通报'}]}).encode()
+        class Opener:
+            def open(self,request,**kwargs):self.called=True;self.request=request;return Response()
+        opener=Opener();opener.called=False
+        with patch.dict('os.environ',{'BAIDU_SEARCH_API_KEY':'test-only','BRAVE_SEARCH_API_KEY':'test-only'}):
+            providers=[BaiduSearch({'allowedDomains':['gov.cn']},opener),BraveSearch({'allowedDomains':['gov.cn']},lambda *args:(json.dumps({'web':{'results':[{'url':'https://example.gov.cn/report','title':'测试河污染通报'}]}}).encode(),'application/json'))]
+            for provider in providers:
+                service=ResearchPipeline(self.store,self.roles,search=provider,llm=FakeLLM(),reader=lambda u:doc_fixture(u))
+                job=service.create(dict(description='测试县测试河水污染',when='2026-12-08',shareDescription=True),'a',auto=False)
+                job=service.advance(job['id'],'a')
+                self.assertNotEqual(job['status'],'stopped')
+                self.assertEqual(job['searches'][0]['statuses'][0]['code'],'read')
+        self.assertTrue(opener.called)
+        self.assertEqual(json.loads(opener.request.data)['resource_type_filter'][0]['top_k'],20)
 
     def test_abbreviated_place_names_keep_case_identity(self):
         event=identify('研究四川通江 — 陕西镇巴铁溪河跨界水体异常事件。')
