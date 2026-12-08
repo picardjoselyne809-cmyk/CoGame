@@ -12,8 +12,9 @@ from co.research_llm import ResearchLLM
 from co.research_evidence import validate_claims, assess_claims, DIMENSIONS
 from co.research_model import solve_model, validate_external
 from co.research_timeline import validate_times, build_timeline
+from co.research_event import identify, matches, markdown
 
-TERMINAL={'completed','needs-input','failed'}
+TERMINAL={'completed','needs-input','failed','stopped'}
 
 
 class ResearchPipeline:
@@ -49,7 +50,7 @@ class ResearchPipeline:
                     searchKeyConfigured=bool(self.search and (not hasattr(self.search,'key_env') or os.environ.get(self.search.key_env))),
                     modelConfigured=bool(getattr(self.llm,'cfg',{}).get('enabled')),
                     stages=['联网检索与原文','四角色研究','证据核验','模型草案','确定性求解与敏感性','结果报告'],
-                    limits=dict(searchRounds=2,resultsPerQuery=2,maxDocuments=20,maxAdvance=12),
+                    limits=dict(searchRounds=2,resultsPerQuery=6,maxDocuments=30,maxAdvance=36),
                     meaning='事件描述按授权发送至所配置服务；私人角色资料不进入此公共研究流程。')
 
     def _load(self,rid,viewer):
@@ -89,6 +90,9 @@ class ResearchPipeline:
                         for a,plan in plans.items()],
                  searches=[],documents=[],claims=[],errors=[],modelGaps=[],candidateModel=None,result=None,
                  temporalRecords=[],eventLog=[],attempts=0,pauseRequested=False,report=None)
+        job['event']=identify(brief)
+        for item,focus in zip(job['queue'],('污染 事件通报','联合执法 责任主体','治理措施 处置费用','监测 整改进展')):
+            item['query']=job['event']['query']+' '+focus
         with self.lock:
             require(len(self.active)<4,'同时研究数量已达上限，请稍后重试')
             with self.store.connection() as c:
@@ -99,18 +103,33 @@ class ResearchPipeline:
     def read(self,rid,viewer):
         with self.lock:
             job=self._load(rid,viewer)
-        # No API keys, raw HTTP bodies, private role cards or other runs are included.
+        if 'event' not in job:
+            job['event']=identify(job['description'])
+            for d in job['documents']:
+                d['researchScope']='event' if matches(job['event'],d) else 'policy' if any(t in d.get('title','') for t in ('法','条例','预案','协议','规划','解读')) else 'background'
+            if job['status'] in TERMINAL:
+                job['endedAt']=job.get('updatedAt')
+                self._report(job)
+        job['reportMarkdown']=markdown(job)
+        job['isRunning']=job['status'] in ('queued','running')
         return job
+
+    def stop(self,job,reason):
+        job.update(status='stopped',stopReason=reason,endedAt=datetime.now(timezone.utc).isoformat(),queue=[])
+        job['result']=dict(status='not-run',method=None,missing=[reason])
+        self._report(job)
 
     def control(self,p,viewer):
         rid=p['run'];action=p['action']
         with self.lock:
             job=self._load(rid,viewer)
             if action=='pause':
+                require(job['status'] not in TERMINAL,'本次研究已结束，不能重新暂停或恢复。')
                 job['pauseRequested']=True
                 if rid not in self.active:job['status']='paused'
                 self._save(job)
             elif action=='resume':
+                require(job['status']!='stopped','本次联网分析已结束，请修正事件信息后新建研究。')
                 require(job['status'] not in ('completed',),'已完成研究请创建新运行，保留旧结果')
                 job.update(pauseRequested=False,status='queued')
                 if job['stage']>=5:
@@ -130,7 +149,7 @@ class ResearchPipeline:
 
     def _worker(self,rid,viewer):
         try:
-            with self.lock:budget=min(36,max(12,len(self._load(rid,viewer)['queue'])+4))
+            with self.lock:budget=36
             for _ in range(budget):
                 result=self.advance(rid,viewer)
                 if result['status'] in TERMINAL|{'paused'}:return
@@ -139,11 +158,14 @@ class ResearchPipeline:
                 job=self._load(rid,viewer)
                 job['status']='failed';job['errors'].append(dict(stage=job['stage'],code=type(exc).__name__,
                                                                message='研究步骤失败，可恢复；不保留外部错误正文或密钥'))
+                self.stop(job,'研究服务执行失败（'+type(exc).__name__+'），已停止联网分析。')
                 self._save(job)
         finally:
             with self.lock:
                 self.active.discard(rid)
                 latest=self._load(rid,viewer)
+                if latest['status']=='running':
+                    self.stop(latest,'本轮执行预算已用尽，已停止联网分析。');self._save(latest)
                 restart=latest['status']=='queued' and not latest['pauseRequested']
             if restart:self.launch(rid,viewer)
 
@@ -154,10 +176,16 @@ class ResearchPipeline:
                 job['status']='paused';self._save(job);return job
             if job['status'] in TERMINAL:return job
             job['status']='running';stage=job['stage']
+            self._save(job)
         # Work on a detached snapshot; only one worker per run may call advance.
         if stage in (0,1):
+            job.setdefault('event',identify(job['description']))
+            if not job['event']['specific']:
+                self.stop(job,'无法确定特定事件，请补充河流或湖泊名称、地点与日期。');self._save(job);return job
             self._research(job)
         elif stage==2:
+            if not any(d.get('researchScope')=='event' for d in job['documents']):
+                self.stop(job,'未获得匹配指定事件的直接原文，无法确认事件，已停止，不用其他案例替代。');self._save(job);return job
             job['assessment']=assess_claims(job['claims'],list(self.roles))
             job['stage']=3
         elif stage==3:
@@ -189,20 +217,30 @@ class ResearchPipeline:
             query=work['query']
             if self.store.boundary:self.store.boundary.audit('public-research-search',dict(run=job['id'],actor=actor))
             try:
-                entries=[dict(url=url,title='补充公开原文') for url in work['urls']] if work.get('urls') else self.search.search(query,limit=2)
+                entries=[dict(url=url,title='补充公开原文') for url in work['urls']] if work.get('urls') else self.search.search(query,limit=6)
                 for entry in entries:
                     try:
                         existing=next((d for d in job['documents'] if d['url']==entry['url']),None)
                         if existing:
                             doc=existing
                         else:
-                            if len(job['documents'])>=job.get('documentLimit',20):
+                            if len(job['documents'])>=job.get('documentLimit',30):
                                 statuses.append(dict(code='document-limit'));break
                             doc,raw=self.reader(entry['url'])
                             doc.update(title=entry.get('title',''),searchPublished=entry.get('published'),
                                        publicationStatus='detected' if doc.get('published') else 'unknown')
+                            if work.get('scope')!='policy' and not matches(job['event'],doc):
+                                statuses.append(dict(code='unrelated-to-event',url=doc['url']));continue
+                            if work.get('scope')=='policy' and not any(t in doc.get('title','') for t in ('法','条例','办法','预案','协议','规定','制度','规划','细则','通知','政策','解读')):
+                                statuses.append(dict(code='not-policy-document',url=doc['url']));continue
                             doc=self.documents.archive(doc,raw)
                             job['documents'].append(doc)
+                        event_match=matches(job['event'],doc)
+                        if work.get('scope')=='policy' and not any(t in doc.get('title','') for t in ('法律','法规','法》','条例','办法','预案','协议','规定','制度','规划','细则','通知','政策','解读')) and not doc.get('title','').endswith('法'):
+                            statuses.append(dict(code='not-policy-document',url=doc['url']));continue
+                        if work.get('scope')!='policy' and not event_match:
+                            statuses.append(dict(code='unrelated-to-event',url=doc['url']));continue
+                        doc.setdefault('researchScope','policy' if work.get('scope')=='policy' else 'event')
                         documents.append(doc)
                         statuses.append(dict(code='read',sourceId=doc['id'],url=doc['url']))
                     except Exception as exc:
@@ -210,6 +248,8 @@ class ResearchPipeline:
             except Exception as exc:
                 statuses.append(dict(code='search-failed',error=type(exc).__name__))
         job['searches'].append(dict(actor=actor,round=work['round'],query=work['query'],statuses=statuses))
+        if any(x['code'] in ('search-not-configured','search-failed','deployment-disabled') for x in statuses):
+            self.stop(job,'搜索服务不可用或调用失败，本次联网分析已停止。');return
         # A completed case may be extracted for calibration, but is not put into role decision memory.
         if documents:
             projected=[]
@@ -222,8 +262,10 @@ class ResearchPipeline:
                     selected.append(dict(segment,text=text));remaining-=len(text)
                 projected.append(dict(id=d['id'],url=d['url'],published=d.get('published'),segments=selected))
             payload=dict(actor=actor,description=job['description'],cutoff=job['asOf'],research=plan,
-                         documents=projected)
+                         event=job['event'],sourceScope=work.get('scope','event'),documents=projected)
             answer=self.llm.call('claims',payload)
+            if answer['status']!='ok':
+                self.stop(job,'资料研究模型不可用（'+answer['status']+'），已停止联网分析。');return
             accepted,errors=validate_claims(answer.get('data',{}).get('claims',[]),documents,actor,job['asOf'])
             dates,date_errors=validate_times(answer.get('data',{}).get('temporalRecords',[]),documents)
             job['temporalRecords']=list({r['id']:r for r in [*job.get('temporalRecords',[]),*dates]}.values())
@@ -236,10 +278,11 @@ class ResearchPipeline:
             followup=answer.get('data',{}).get('followup',[])
         else:followup=[]
         if work['round']==0:
-            # Bounded second pass; profile vocabulary is used if the LLM has no focused query.
             extra=next((q for q in followup if isinstance(q,str) and 1<=len(q)<=180),None) if isinstance(followup,list) else None
-            job['queue'].append(dict(actor=actor,round=1,query=profile(job['scenario'])['name']+' 不同地区事件调查案例 '+
-                                    (extra or ' '.join(plan['terms'][3:]+plan['deliverables'][:1]))))
+            job['queue'].append(dict(actor=actor,round=1,query=job['event']['query']+' '+((extra or ' '.join(plan['terms'][3:]+plan['deliverables'][:1]))[:65])))
+        if not job['queue'] and not job.get('policySearchDone') and any(d.get('researchScope')=='event' for d in job['documents']):
+            job['policySearchDone']=True
+            job['queue'].append(dict(actor=actor,round=1,scope='policy',query=job['event']['query']+' 生态环境 应急预案 联动协议 职责'))
         job['stage']=1 if job['queue'] else 2
 
     def _model(self,job):
@@ -253,7 +296,8 @@ class ResearchPipeline:
             key=(c['actor'],c['dimension']);counts[key]=counts.get(key,0)+1
             if counts[key]<=2:bounded.append(dict(c,quote=c['quote'][:1500]))
         payload=dict(description=job['description'],actors=list(self.roles),claims=bounded,
-                     timeline=build_timeline(job.get('temporalRecords',[]),job['documents'],job['asOf']),
+                     timeline=build_timeline([r for r in job.get('temporalRecords',[]) if r['sourceId'] in {d['id'] for d in job['documents'] if d.get('researchScope')=='event'} and r['kind'] not in ('published','effective','amended','repealed') and any(a in r['subject'] for a in job.get('event',{}).get('anchors',[]))],job['documents'],job['asOf']),
+                     policyClaims=[c for c in bounded if c['sourceId'] in {d['id'] for d in job['documents'] if d.get('researchScope')=='policy'}],
                      gaps=job['assessment']['gaps'],conflicts=job['assessment']['conflicts'],
                      allowSynthetic=job['allowSynthetic'],schemaHelp='All numeric inputs must be referenced parameters.')
         answer=self.llm.call('model',payload)
@@ -265,6 +309,8 @@ class ResearchPipeline:
         gaps=answer.get('data',{}).get('gaps',[])
         if isinstance(gaps,list):job['modelGaps'].extend(str(g)[:500] for g in gaps[:30])
         if answer['status']!='ok':job['errors'].append(dict(stage=3,code=answer['status']))
+        if not job['candidateModel']:
+            self.stop(job,'未形成可计算模型：'+('；'.join(dict.fromkeys(gaps))[:900] if gaps else '关键主体、行动、信息或参数依据不足。')+' 已结束联网分析，不再自动补查。');return
         job['stage']=4
 
     def _solve(self,job):
@@ -289,14 +335,28 @@ class ResearchPipeline:
         job['result']=solve_model(model,job['claims'],job['allowSynthetic'])
 
     def _report(self,job):
-        job['timeline']=build_timeline(job.get('temporalRecords',[]),job['documents'],job['asOf'])
+        direct={d['id'] for d in job['documents'] if d.get('researchScope')=='event'}
+        event_times=[r for r in job.get('temporalRecords',[]) if r['sourceId'] in direct and r['kind'] not in ('published','effective','amended','repealed') and any(a in r['subject'] for a in job.get('event',{}).get('anchors',[]))]
+        seen=set();dedup=[]
+        for r in event_times:
+            key=(r['sourceId'],r['kind'],r['time'],r['quote'])
+            if key not in seen:seen.add(key);dedup.append(r)
+        job['timeline']=build_timeline(dedup,[d for d in job['documents'] if d['id'] in direct],job['asOf'])
+        job['policyAnalysis']=[]
+        for d in job['documents']:
+            if d.get('researchScope')!='policy':continue
+            legal=[dict(r,label={'published':'发布','effective':'生效','amended':'修订','repealed':'废止'}[r['kind']]) for r in job.get('temporalRecords',[]) if r['sourceId']==d['id'] and r['kind'] in ('published','effective','amended','repealed')]
+            provisions=list({(c['quote'],c['statement']):dict(statement=c['statement'],quote=c['quote'],locator=c['locator']) for c in job['claims'] if c['sourceId']==d['id']}.values())
+            job['policyAnalysis'].append(dict(title=d.get('title'),url=d['url'],lifecycle=legal,provisions=provisions,applicability='待核查主体、地域、版本与条款，网页发布时间不能代替生效时间。'))
         result=job['result'] or dict(status='needs-input')
         solved=result['status'] in ('solved','no-pure-equilibrium')
-        job['status']='completed' if solved else 'needs-input'
+        job['status']='completed' if solved else 'stopped'
+        if not solved and not job.get('stopReason'):job['stopReason']='；'.join(result.get('missing',[])) or '关键建模条件不足，本次联网分析已结束。'
+        job['endedAt']=job.get('endedAt') or datetime.now(timezone.utc).isoformat()
         job['report']=dict(status=job['status'],description=job['description'],asOf=job['asOf'],
                            outcome=result.get('nature','insufficient-evidence'),method=result.get('method'),
-                           missing=result.get('missing',[]),gaps=job['assessment']['gaps'],
-                           conflicts=job['assessment']['conflicts'],
+                           missing=result.get('missing',[]),gaps=job.get('assessment',{}).get('gaps',[]),
+                           conflicts=job.get('assessment',{}).get('conflicts',[]),
                            references=[dict(id=d['id'],url=d['url'],digest=d['digest'],published=d.get('published'),
                                             publicationStatus=d['publicationStatus']) for d in job['documents']],
                            modelHash=result.get('modelHash'),
@@ -368,11 +428,12 @@ class ResearchPipeline:
                          directedRequest=dict(directions=selected,question=question),queue=[],
                          documentLimit=min(100,len(parent['documents'])+20))
             child.pop('timeline',None)
+            child.pop('stopReason',None);child.pop('endedAt',None)
             for actor,plan in child['plans'].items():
                 for direction in selected or ['custom']:
                     focus=directions.get(direction,'人工补充问题')
                     child['queue'].append(dict(actor=actor,round=1,direction=direction,
-                                              query=(child['description'][:100]+' '+focus+' '+plan['terms'][0]+' '+question[:160])[:400]))
+                                              scope='policy' if direction=='versions' else 'event',query=(child.get('event',identify(child['description']))['query']+' '+focus+' '+question[:100])[:220]))
             with self.store.connection() as c:
                 c.execute('INSERT INTO research_runs VALUES (?,?,?)',(child['id'],viewer,json.dumps(child,ensure_ascii=False)))
         if auto:self.launch(child['id'],viewer)

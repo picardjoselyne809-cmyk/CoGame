@@ -34,7 +34,7 @@ def model_fixture():
 
 
 def doc_fixture(url='https://example.gov.cn/report'):
-    raw='部门承担监测任务；应急投入为4元，水质风险为4单位。'.encode()
+    raw='测试县测试河水污染。部门承担监测任务；应急投入为4元，水质风险为4单位。'.encode()
     return dict(url=url,digest=hashlib.sha256(raw).hexdigest(),contentType='text/plain',readAt='2026-11-27',
                 published='2024-01-01',segments=[dict(locator='正文行1',text=raw.decode())]),raw
 
@@ -190,9 +190,9 @@ class ResearchTests(unittest.TestCase):
         class Broken:
             def search(self,*args,**kwargs):raise TimeoutError('sensitive text must not be exported')
         service=ResearchPipeline(self.store,self.roles,search=Broken())
-        job=service.create(dict(description='跨界水污染',when='2025-01-01',shareDescription=True),'a',auto=False)
-        for _ in range(12):job=service.advance(job['id'],'a')
-        self.assertEqual(job['status'],'needs-input')
+        job=service.create(dict(description='测试县测试河跨界水污染',when='2025-01-01',shareDescription=True),'a',auto=False)
+        for _ in range(20):job=service.advance(job['id'],'a')
+        self.assertEqual(job['status'],'stopped')
         self.assertTrue(all(s['statuses'][0]['code']=='search-failed' for s in job['searches']))
         self.assertNotIn('sensitive text',json.dumps(job))
 
@@ -200,20 +200,20 @@ class ResearchTests(unittest.TestCase):
         search=FakeSearch();reads=[]
         def reader(url):reads.append(url);return doc_fixture(url)
         service=ResearchPipeline(self.store,self.roles,search=search,llm=FakeLLM(),reader=reader)
-        job=service.create(dict(description='跨界水污染协作',when='2025-01-01',shareDescription=True,allowSynthetic=True),'a',auto=False)
-        for _ in range(12):job=service.advance(job['id'],'a')
+        job=service.create(dict(description='测试县测试河跨界水污染协作',when='2025-01-01',shareDescription=True,allowSynthetic=True),'a',auto=False)
+        for _ in range(20):job=service.advance(job['id'],'a')
         self.assertEqual(job['status'],'completed',job.get('result'))
-        self.assertEqual(len(search.calls),8);self.assertEqual(len(reads),1)
+        self.assertEqual(len(search.calls),9);self.assertEqual(len(reads),1)
         self.assertEqual(len(job['claims']),24)
         self.assertEqual(job['report']['outcome'],'assumption-simulation')
         with self.assertRaises(ValueError):service.read(job['id'],'b')
 
     def test_no_services_gives_actionable_gap_not_fake_solution(self):
         service=ResearchPipeline(self.store,self.roles)
-        job=service.create(dict(description='跨界水污染',when='2025-01-01',shareDescription=True),'a',auto=False)
-        for _ in range(12):job=service.advance(job['id'],'a')
-        self.assertEqual(job['status'],'needs-input')
-        self.assertIsNone(job['result']['method']);self.assertEqual(len(job['report']['gaps']),24)
+        job=service.create(dict(description='测试县测试河跨界水污染',when='2025-01-01',shareDescription=True),'a',auto=False)
+        for _ in range(20):job=service.advance(job['id'],'a')
+        self.assertEqual(job['status'],'stopped')
+        self.assertIsNone(job['result']['method']);self.assertIn('搜索服务',job['stopReason'])
 
     def test_pause_revision_history_and_invalid_description(self):
         service=ResearchPipeline(self.store,self.roles)
@@ -229,13 +229,10 @@ class ResearchTests(unittest.TestCase):
     def test_supplement_reuses_run_and_refuses_unapproved_urls(self):
         service=ResearchPipeline(self.store,self.roles,reader=lambda url:doc_fixture(url))
         job=service.create(dict(description='水污染',when='2025-01-01',shareDescription=True),'a',auto=False)
-        for _ in range(12):job=service.advance(job['id'],'a')
+        for _ in range(20):job=service.advance(job['id'],'a')
         with self.assertRaises(ValueError):service.supplement(dict(run=job['id'],urls=['https://evil.example/a']),'a',auto=False)
-        updated=service.supplement(dict(run=job['id'],urls=['https://example.gov.cn/a']),'a',auto=False)
-        for _ in range(8):updated=service.advance(job['id'],'a')
-        self.assertEqual(len(updated['documents']),1)
-        self.assertEqual(len(updated['revisions']),1)
-        self.assertEqual(updated['status'],'needs-input')
+        with self.assertRaises(ValueError):service.supplement(dict(run=job['id'],urls=['https://example.gov.cn/a']),'a',auto=False)
+
 
 
 if __name__=='__main__':unittest.main()

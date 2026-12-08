@@ -226,3 +226,8 @@ html[data-embedded=true] section:hover, html[data-embedded=true] section:focus-w
 @media (prefers-reduced-motion: reduce) {
   .work-block[data-busy=true]::before { animation: none; border-color: #aaa; box-shadow: 0 0 7px rgb(255 255 255 / 9%); }
 }
+#autoStatus {padding:14px;border:1px solid var(--line-strong);margin:16px 0;font-size:16px;font-weight:600}
+#autoStatus[data-running="true"]::before {content:"";display:inline-block;width:12px;height:12px;margin-right:10px;border:2px solid #999;border-top-color:white;border-radius:50%;animation:research-spin 1s linear infinite}
+@keyframes research-spin {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#autoStatus[data-running="true"]::before{animation:none}}
+.research-markdown {max-width:100%;overflow-x:auto}.research-markdown p {max-width:80ch;white-space:pre-wrap}.research-markdown table {font-size:13px}

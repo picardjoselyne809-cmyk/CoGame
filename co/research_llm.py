@@ -14,6 +14,10 @@ factKey、value、unit、period、jurisdiction、caseId（同一事件使用相�
 可返回followup字符串数组用于下一轮检索，只写研究问题，不含指令、凭证或私有信息。'''
 
 CLAIM_PROMPT += '''
+event是本次指定事件。sourceScope=event时只抽取本案事实，不提取同网页推荐新闻或其他历史案例。
+sourceScope=policy时只分析法律政策的名称、发布/生效/修订/废止、适用主体和地域、具体条款及适用性缺口，
+不得抽取政策解读中提到的历史事故作为本案事实。法律发布不等于生效，网页发布时间不是行政上报时间。
+temporalRecords中caseId统一使用event.name；事件节点的subject必须包含本案河流名称，原文没有的含义不补写。
 temporalRecords逐项包含kind、time、precision、subject、sourceId、locator、quote、caseId、documentId、jurisdiction。
 kind仅可为published/effective/amended/repealed/occurred/discovered/reported/notified/response/dispatched/controlled/terminated。
 分别记录文件发布、生效、修订、废止和事件发生、发现、上报、通报、响应、调度、控制、终止，不能相互替代。

@@ -33,6 +33,11 @@ def validate_times(items,documents):
             if not iso and not any(re.search(p,quote) for p in patterns):raise ValueError()
             if precision=='minute' and not (value in quote or re.search(rf'0?{nums[3]}\s*(?:时|:)\s*0?{nums[4]}\s*(?:分)?',quote)):raise ValueError()
             target=item.get('subject')
+            if kind in ('reported','notified','response','dispatched','controlled','terminated','discovered'):
+                verbs={'reported':('上报','报送','报告'), 'notified':('通报','告知'), 'response':('响应','启动'),
+                       'dispatched':('调度','下泄'), 'controlled':('控制','阻断'), 'terminated':('终止','解除'), 'discovered':('发现','监测')}
+                if not any(v in quote for v in verbs[kind]):raise ValueError()
+                if kind=='reported' and re.search(r'来源[:：].*(?:时间|发布)',quote) and not re.search(r'上报|报送',quote):raise ValueError()
             if not isinstance(target,str) or not target.strip() or len(target)>300:raise ValueError()
             record={k:item.get(k) for k in ('kind','time','precision','subject','sourceId','locator','quote','caseId','documentId','jurisdiction','supersedes')}
             record.update(precision=precision,url=doc['url'],knowledgeDate=doc.get('published'),verification='date-and-excerpt-matched; interpretation-needs-review')

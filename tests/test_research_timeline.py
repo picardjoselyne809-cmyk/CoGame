@@ -31,8 +31,8 @@ class DirectedTests(unittest.TestCase):
     setUp=fixtures.ResearchTests.setUp
     def test_directed_child_preserves_completed_parent_and_owner(self):
         service=ResearchPipeline(self.store,self.roles,search=FakeSearch(),llm=FakeLLM(),reader=lambda u:doc_fixture(u))
-        job=service.create(dict(description='跨界水污染',when='2025-01-01',shareDescription=True,allowSynthetic=True),'a',auto=False)
-        for _ in range(12):job=service.advance(job['id'],'a')
+        job=service.create(dict(description='测试县测试河跨界水污染',when='2025-01-01',shareDescription=True,allowSynthetic=True),'a',auto=False)
+        for _ in range(20):job=service.advance(job['id'],'a')
         child=service.directed(dict(run=job['id'],directions=['versions','chronology'],question='补查正式通知'),'a',auto=False)
         self.assertNotEqual(child['id'],job['id']);self.assertEqual(child['parentRun'],job['id'])
         self.assertEqual(service.read(job['id'],'a')['status'],'completed')

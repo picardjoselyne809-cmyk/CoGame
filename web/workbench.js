@@ -118,24 +118,35 @@ autoBlock.append(directedBox)
 for(const [id,text] of [['versions','政策版本与生效废止'],['chronology','事件发展时间'],['authority','职责与授权'],['costs','考核与费用'],['physical','监测与工程参数'],['attachments','原始附件']]){
  const label=node('label',text),input=document.createElement('input');input.type='checkbox';input.value=id;label.prepend(input);el('autoDirections').append(label)
 }
+function markdownView(parent,source){
+ let table=null
+ for(const line of source.split('\n')){
+  const heading=line.match(/^(#{1,3})\s+(.*)/)
+  if(heading){parent.append(node('h'+heading[1].length,heading[2]));table=null;continue}
+  if(line.startsWith('|')){
+   if(/^\|[\s|:-]+\|$/.test(line))continue
+   if(!table){table=document.createElement('table');parent.append(table)}
+   const row=document.createElement('tr');for(const value of line.split('|').slice(1,-1))row.append(node('td',value.trim()));table.append(row);continue
+  }
+  table=null;if(line.trim())parent.append(node('p',line.replace(/^\*\*(.*)\*\*$/,'$1')))
+ }
+}
 function renderAuto(job){
  const stages=['联网检索与原文','四方研究','证据核验','模型草案','求解验证','结果报告']
  el('autoRun').value=job.id
  el('autoStatus').textContent=(stages[job.stage]||'研究')+' · '+job.status+' · '+job.documents.length+'份原文 · '+job.claims.length+'条引用'
  const dest=el('autoResult');dest.replaceChildren()
- if(job.report){dest.append(node('p',job.report.meaning));dataBox(dest,'研究结论与缺口',job.report)}
- if(job.timeline){
-  const timeline=job.timeline;dest.append(node('h3','重要事件发展时间线'),node('p',timeline.meaning))
-  if(timeline.rows.length)table(dest,['时间','类型','事项','资料发布时间','核查状态'],timeline.rows.map(r=>[r.time+'（'+r.precision+'）',r.label,r.subject,r.knowledgeDate||'未知',r.knownAtCutoff?'来源已发布，语义待核':'事后材料或发布时间未知']))
-  else dest.append(node('p','尚未取得带完整日期和原文依据的时间记录。'))
-  dataBox(dest,'文件生命周期、引用及冲突',timeline)
- }
- if(job.result){dest.append(node('p','计算状态：'+job.result.status));dataBox(dest,'求解、对照与敏感性',job.result)}
- if(job.assessment)dataBox(dest,'证据覆盖与冲突',job.assessment)
- if(job.searches.length)dataBox(dest,'四方检索进度',job.searches)
- if(job.errors.length)dataBox(dest,'读取或提取问题',job.errors)
- if(job.candidateModel){dataBox(dest,'候选模型及参数依据',job.candidateModel);if(document.activeElement!==el('autoModel'))el('autoModel').value=JSON.stringify(job.candidateModel,null,2)}
- if(job.modelGaps.length)dataBox(dest,'仍需补充的资料',job.modelGaps)
+ const stateNames={queued:'等待执行',running:'进行中',paused:'已暂停',stopped:'已停止联网分析',completed:'研究完成','needs-input':'已结束：资料不足',failed:'已结束：执行失败'}
+ el('autoStatus').textContent=(stateNames[job.status]||job.status)+' · '+(stages[job.stage]||'研究')+' · 已执行 '+job.searches.length+' 次查询'
+ el('autoStatus').dataset.running=String(['queued','running'].includes(job.status))
+ if(job.stopReason)dest.append(node('p','停止原因：'+job.stopReason))
+ if(job.endedAt)dest.append(node('p','结束时间：'+job.endedAt))
+ if(job.event)dest.append(node('p','指定事件：'+job.event.name))
+ const report=document.createElement('div');report.className='research-markdown';report.style.overflowWrap='anywhere';markdownView(report,job.reportMarkdown||'报告尚未生成。');dest.append(report)
+ el('autoStart').disabled=['queued','running'].includes(job.status)
+ el('autoResume').disabled=job.status==='stopped'
+ el('autoPause').disabled=!['queued','running'].includes(job.status)
+
 }
 function stopAutoPolling(){clearTimeout(autoTimer);autoGeneration++}
 async function pollAuto(run,generation){
@@ -145,12 +156,13 @@ async function pollAuto(run,generation){
   if(generation!==autoGeneration)return
   renderAuto(job)
   if(['queued','running'].includes(job.status))autoTimer=setTimeout(()=>pollAuto(run,generation),1800)
- }catch(error){if(generation===autoGeneration)el('autoStatus').textContent='进度读取失败，可用研究记录重试：'+error.message}
+ }catch(error){if(generation===autoGeneration)el('autoStatus').textContent='连接中断，无法确认后台是否结束。请点击读取进度：'+error.message}
 }
 function watchAuto(job){stopAutoPolling();if(el('autoRun').value!==job.id)el('autoModel').value='';renderAuto(job);if(['queued','running'].includes(job.status))autoTimer=setTimeout(()=>pollAuto(job.id,autoGeneration),1000)}
 bind('autoStart',async()=>{
- const job=await service('/research/start',{description:el('brief').value,when:el('when').value,
-  scenario:JSON.parse(el('spec').value||'{}').scenario,shareDescription:el('autoShare').checked,allowSynthetic:el('autoSynthetic').checked})
+ el('autoStart').disabled=true;el('autoStatus').textContent='进行中 · 正在创建研究……';
+ let job;try{job=await service('/research/start',{description:el('brief').value,when:el('when').value,
+  scenario:JSON.parse(el('spec').value||'{}').scenario,shareDescription:el('autoShare').checked,allowSynthetic:el('autoSynthetic').checked})}catch(e){el('autoStart').disabled=false;el('autoStatus').textContent='启动失败，研究未开始：'+e.message;throw e}
  watchAuto(job)
 })
 bind('autoRead',async()=>watchAuto(await service('/research/read',{run:el('autoRun').value.trim()})))
@@ -164,8 +176,8 @@ bind('autoDirected',async()=>watchAuto(await service('/research/directed',{run:e
  directions:[...el('autoDirections').querySelectorAll('input:checked')].map(x=>x.value),question:el('autoDirectionQuestion').value.trim()})))
 bind('autoExport',async()=>{
  const job=await service('/research/export',{run:el('autoRun').value.trim()})
- const url=URL.createObjectURL(new Blob([JSON.stringify(job,null,2)],{type:'application/json'}))
- const a=document.createElement('a');a.href=url;a.download='research-'+job.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+ const url=URL.createObjectURL(new Blob([job.reportMarkdown||'报告尚未生成'],{type:'text/markdown;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='research-'+job.id+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 })
 el('token').addEventListener('input',()=>{stopAutoPolling();el('autoRun').value='';el('autoModel').value='';el('autoSources').value='';el('autoResult').replaceChildren();el('autoStatus').textContent=''})
 const proposalActions=block(panels[2],'proposal-actions','生成与保存',5)
