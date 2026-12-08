@@ -53,7 +53,13 @@ initial和effects是有限决策结果的明确近似，不能冒充连续污染
 参数区间是敏感性分析范围，不能据此宣称所有区间内均成立。'''
 
 
+EVENT_PROMPT='''从公开事件描述提取检索实体，只输出JSON对象：{locations:[地名],waterbodies:[河湖名]}。
+地名和河湖名必须逐字出现在输入中，不编造、不按末尾字数截取。武汉蔡甸应识别武汉、蔡甸；孝感汉川汉江应识别孝感、汉川、汉江。
+跨区域不是行政区名；汉江不能切成川汉江。省市区县层级名称可保留原文写法。不确定时返回空数组。'''
+
+
 class ResearchLLM:
+    supports_event=True
     def __init__(self, config, store):
         self.cfg = config or {}
         self.store = store
@@ -75,10 +81,10 @@ class ResearchLLM:
         if boundary:
             require(urlsplit(service['endpoint']).scheme == 'https', '部署研究模型需要HTTPS')
             boundary.audit('research-model-egress', dict(operation=operation))
-        require(operation in ('claims','model'), '未知研究模型操作')
+        require(operation in ('event','claims','model'), '未知研究模型操作')
         # The caller supplies ONLY original public documents and previously validated public claims.
         body = dict(model=service['model'], messages=[
-            dict(role='system',content=CLAIM_PROMPT if operation == 'claims' else MODEL_PROMPT),
+            dict(role='system',content=EVENT_PROMPT if operation=='event' else CLAIM_PROMPT if operation == 'claims' else MODEL_PROMPT),
             dict(role='user',content=json.dumps(payload,ensure_ascii=False))],
             temperature=0, max_tokens=6000)
         headers={'Content-Type':'application/json'}

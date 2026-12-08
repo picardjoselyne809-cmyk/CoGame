@@ -3,6 +3,9 @@ import threading
 import unittest
 from unittest.mock import patch
 from co.web_research import BaiduSearch, BraveSearch
+from co.web_research import fetch_public, PublicReadError
+from urllib.parse import urlsplit
+import gzip
 from co.research_event import identify,matches
 from co.research_pipeline import ResearchPipeline
 from co.research_timeline import validate_times
@@ -12,6 +15,49 @@ import tests.test_research_pipeline as fixtures
 
 class EventResearchTests(unittest.TestCase):
     setUp=fixtures.ResearchTests.setUp
+
+    def test_hanjiang_entities_and_short_queries_match_official_article(self):
+        text='武汉蔡甸 — 孝感汉川汉江船舶排污跨区域协同处置事件'
+        event=identify(text)
+        self.assertEqual(event['anchors'],['汉江'])
+        self.assertEqual(event['places'],['武汉','蔡甸','孝感','汉川'])
+        self.assertIn('蔡甸 汉川 汉江 船舶 排污',event['queries'])
+        self.assertFalse(any('污跨区' in q or '川汉江' in q for q in event['queries']))
+        doc=dict(title='跨域联动聚力治污 协同共护汉江碧水',segments=[dict(text='武汉市生态环境局蔡甸区分局联合孝感市生态环境局汉川市分局开展跨区域船舶排污隐患协同处置。')])
+        self.assertTrue(matches(event,doc))
+        self.assertFalse(matches(event,dict(title='河南丹水河',segments=[])))
+        extracted=identify(text,dict(locations=['蔡甸','汉川','污跨区'],waterbodies=['川汉江','汉江']))
+        self.assertEqual(extracted['anchors'],['汉江']);self.assertNotIn('污跨区',extracted['places'])
+
+    def test_safe_redirect_and_gzip_reader(self):
+        requests=[]
+        class Response:
+            def __init__(self,status,headers,data=b''):self.status,self.headers,self.data=status,headers,data
+            def getheader(self,key,default=None):return self.headers.get(key,default)
+            def read(self,*args):return self.data
+        responses=[Response(302,{'Location':'https://second.gov.cn/article'}),Response(200,{'Content-Type':'text/plain','Content-Encoding':'gzip'},gzip.compress('官方正文'.encode()))]
+        class Connection:
+            def __init__(self,*args):self.response=responses.pop(0)
+            def request(self,*args,**kwargs):requests.append(kwargs['headers'])
+            def getresponse(self):return self.response
+            def close(self):pass
+        with patch('co.web_research.public_target',side_effect=lambda u:(urlsplit(u),'1.1.1.1')) as target,patch('co.web_research.PinnedHTTPS',Connection):
+            data,mime=fetch_public('https://first.gov.cn/a',{'Authorization':'test-secret'})
+        self.assertEqual(data,'官方正文'.encode());self.assertEqual(mime,'text/plain')
+        self.assertGreaterEqual(target.call_count,3)
+        self.assertNotIn('Authorization',requests[1])
+
+    def test_redirect_to_private_address_is_rejected(self):
+        class Response:
+            status=302
+            def getheader(self,*args):return 'https://127.0.0.1/private'
+        class Connection:
+            def __init__(self,*args):pass
+            def request(self,*args,**kwargs):pass
+            def getresponse(self):return Response()
+            def close(self):pass
+        with patch('co.web_research.public_target',side_effect=[(urlsplit('https://first.gov.cn/a'),'1.1.1.1'),ValueError('private')]),patch('co.web_research.PinnedHTTPS',Connection):
+            with self.assertRaises(ValueError):fetch_public('https://first.gov.cn/a')
 
     def test_pipeline_uses_supported_limit_with_real_search_adapters(self):
         class Response:

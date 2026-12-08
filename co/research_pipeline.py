@@ -91,8 +91,8 @@ class ResearchPipeline:
                  searches=[],documents=[],claims=[],errors=[],modelGaps=[],candidateModel=None,result=None,
                  temporalRecords=[],eventLog=[],attempts=0,pauseRequested=False,report=None)
         job['event']=identify(brief)
-        for item,focus in zip(job['queue'],('污染 事件通报','联合执法 责任主体','治理措施 处置费用','监测 整改进展')):
-            item['query']=job['event']['query']+' '+focus
+        for index,item in enumerate(job['queue']):
+            item['query']=job['event']['queries'][index%len(job['event']['queries'])]+' '+('通报','联合处置','污染','新闻')[index]
         with self.lock:
             require(len(self.active)<4,'同时研究数量已达上限，请稍后重试')
             with self.store.connection() as c:
@@ -180,12 +180,22 @@ class ResearchPipeline:
         # Work on a detached snapshot; only one worker per run may call advance.
         if stage in (0,1):
             job.setdefault('event',identify(job['description']))
+            if stage==0 and self.search is not None and not job.get('eventResolutionDone'):
+                job['eventResolutionDone']=True
+                if getattr(self.llm,'supports_event',False):
+                    resolved=self.llm.call('event',dict(description=job['description']))
+                    if resolved['status'] not in ('ok','disabled'):
+                        self.stop(job,'事件识别模型调用失败（'+resolved['status']+'），本次联网分析已停止。');self._save(job);return job
+                    if resolved['status']=='ok':job['event']=identify(job['description'],resolved.get('data'))
+                for index,item in enumerate(job['queue']):
+                    item['query']=job['event']['queries'][index%len(job['event']['queries'])]+' '+('通报','联合处置','污染','新闻')[index%4]
             if not job['event']['specific']:
                 self.stop(job,'无法确定特定事件，请补充河流或湖泊名称、地点与日期。');self._save(job);return job
             self._research(job)
         elif stage==2:
             if not any(d.get('researchScope')=='event' for d in job['documents']):
-                self.stop(job,'未获得匹配指定事件的直接原文，无法确认事件，已停止，不用其他案例替代。');self._save(job);return job
+                failed=sum(x['code']=='read-failed' for s in job['searches'] for x in s['statuses'])
+                self.stop(job,'当前搜索渠道未取得匹配本案的直接原文；其中 '+str(failed)+' 个候选链接读取失败。仅表示本轮检索或读取未完成，不证明事件不存在。请查看逐链接原因。已停止，不用其他案例替代。');self._save(job);return job
             job['assessment']=assess_claims(job['claims'],list(self.roles))
             job['stage']=3
         elif stage==3:
@@ -244,7 +254,8 @@ class ResearchPipeline:
                         documents.append(doc)
                         statuses.append(dict(code='read',sourceId=doc['id'],url=doc['url']))
                     except Exception as exc:
-                        statuses.append(dict(code='read-failed',url=entry.get('url'),error=type(exc).__name__))
+                        from co.web_research import read_failure
+                        statuses.append(dict(code='read-failed',url=entry.get('url'),error=type(exc).__name__,reason=read_failure(exc)))
             except Exception as exc:
                 from urllib.error import HTTPError, URLError
                 reason=('search-count-invalid' if isinstance(exc,ValueError) and str(exc)=='单次搜索数量超限' else
@@ -290,7 +301,10 @@ class ResearchPipeline:
         else:followup=[]
         if work['round']==0:
             extra=next((q for q in followup if isinstance(q,str) and 1<=len(q)<=180),None) if isinstance(followup,list) else None
-            job['queue'].append(dict(actor=actor,round=1,query=job['event']['query']+' '+((extra or ' '.join(plan['terms'][3:]+plan['deliverables'][:1]))[:65])))
+            has_event=any(d.get('researchScope')=='event' for d in job['documents'])
+            focus=(extra or ' '.join(plan['terms'][3:]+plan['deliverables'][:1]))[:65] if has_event else '协同 处置 报道'
+            base=job['event']['query'] if has_event else job['event']['queries'][-1]
+            job['queue'].append(dict(actor=actor,round=1,query=base+' '+focus))
         if not job['queue'] and not job.get('policySearchDone') and any(d.get('researchScope')=='event' for d in job['documents']):
             job['policySearchDone']=True
             job['queue'].append(dict(actor=actor,round=1,scope='policy',query=job['event']['query']+' 生态环境 应急预案 联动协议 职责'))

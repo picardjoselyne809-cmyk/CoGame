@@ -2,35 +2,52 @@
 import re
 
 
-def identify(description):
+def identify(description, extracted=None):
     first=re.split(r'[。！？\n]',description)[0]
-    name=re.sub(r'^(请|研究|分析|关于|请研究)+','',first).strip()[:90]
-    name=re.split(r'[，,；;]',name)[0]
-    rivers=[]
-    for word in re.findall(r'[\u4e00-\u9fff]{2,12}(?:河|湖|江)',first):
-        tail=word[-3:]
-        if tail not in ('跨区域','长江','沿线河','水污染','跨界河','交界河','上游河','下游河') and tail not in rivers:rivers.append(tail)
-    places=list(dict.fromkeys(w[-3:] for w in re.findall(r'[\u4e00-\u9fff]{2,10}(?:县|市|区)',first)))
-    preferred=[x for x in rivers if x.endswith(('河','湖'))]
-    if preferred:rivers=preferred
-    if not places and rivers:
-        prefix=first[:first.find(rivers[0])]
-        found=re.search(r'[\u4e00-\u9fff]{2,6}$',prefix)
-        if found:
-            place=re.sub(r'^(研究|分析|关于|请研究)','',found.group())
-            if len(place)>=2:places=[place[-2:]]
-    # A name/river alone can be ambiguous; carry the original short place context too.
-    lead=re.split(r'[，,；;]',name)[0][:50]
-    query=' '.join(dict.fromkeys([lead,*places,*rivers])) or name[:55]
-    return dict(name=name,anchors=rivers,places=places,query=query[:90],specific=bool(rivers))
+    name=re.split(r'[，,；;]',re.sub(r'^(?:请研究|研究|分析|关于|请)+','',first).strip())[0][:90]
+    # Common two-character water names cannot be recovered by taking the last three characters.
+    known=('汉江','长江','黄河','珠江','淮河','海河','辽河','松花江','黑龙江','嘉陵江')
+    rivers=[x for x in known if x in name]
+    if not rivers:
+        rivers=list(dict.fromkeys(w[-3:] for w in re.findall(r'[\u4e00-\u9fff]{2,12}(?:河|湖|江)',name)
+                                  if w[-3:] not in ('跨界河','交界河','上游河','下游河','沿线河')))
+        preferred=[x for x in rivers if x.endswith(('河','湖'))]
+        if preferred:rivers=preferred
+    prefix=name[:min((name.find(x) for x in rivers),default=len(name))]
+    # Strip administrative suffixes as boundaries; never extract 区 from 跨区域.
+    prefix=re.sub(r'跨区域|跨地区|跨界|协同处置|污染事件',' ',prefix)
+    places=[]
+    for chunk in re.findall(r'[\u4e00-\u9fff]+',prefix):
+        for piece in re.split(r'省|市|县|区|镇|乡',chunk):
+            if len(piece)==2:places.append(piece)
+            elif len(piece)==4:places.extend([piece[:2],piece[2:]])
+            elif len(piece)==6:places.extend([piece[:2],piece[2:4],piece[4:]])
+    places=list(dict.fromkeys(places))
+    terms=[x for x in ('船舶','排污','偷排','浑浊','施工','泄漏','镉','铊','锑') if x in description]
+    if isinstance(extracted,dict):
+        def entities(key,water=False):
+            values=extracted.get(key,[])
+            if not isinstance(values,list):return []
+            return list(dict.fromkeys(x for x in values if isinstance(x,str) and 2<=len(x)<=16 and x in description
+                and not any(w in x for w in ('跨区','区域','协同','处置','事件','污染')) and (not water or x.endswith(('江','河','湖','水库')))
+                and (not water or not any(x!=core and x.endswith(core) for core in known))))[:8]
+        waters=entities('waterbodies',True);locations=entities('locations')
+        if waters:rivers=waters
+        if locations:places=locations
+    query=' '.join(dict.fromkeys([*places,*rivers,*terms[:2]]))[:90]
+    variants=list(dict.fromkeys([query,' '.join([*places[1::2],*rivers,*terms[:2]]),' '.join([*rivers,*places[:2],*terms[:2]]),' '.join([*places[-2:],*rivers,*terms[:2]])]))
+    return dict(name=name,anchors=rivers,places=places,keywords=terms,query=query,queries=variants,
+                specific=bool(rivers and places),extraction='model-validated' if extracted else 'fallback-tokenized')
 
 
 def matches(event,doc):
     title=doc.get('title','')
+    if any(x in title for x in ('总体规划','政府工作报告','实施方案','应急预案','管理办法','条例')):return False
     body=' '.join(s['text'] for s in doc.get('segments',[]))
     text=title+' '+body
     return bool(event.get('anchors') and any(x in text for x in event['anchors'])
-                and (not event['places'] or any(x in text for x in event['places'])))
+                and (not event['places'] or any(x in text for x in event['places']))
+                and (not event.get('keywords') or any(x in text for x in event['keywords'])))
 
 
 def markdown(job):
@@ -80,5 +97,8 @@ def markdown(job):
     for gap in dict.fromkeys(job.get('modelGaps',[])):out.append('- '+clean(gap))
     if not job.get('modelGaps'):out.append('本轮尚未完成数据缺口分析。')
     out+=['','## 搜索与读取记录',f"执行 {len(job['searches'])} 次查询，读取 {len(job['documents'])} 份不同原文。未找到不等于资料不存在。"]
-    for s in job['searches']:out.append(f"- 查询：{clean(s['query'])}；结果："+'、'.join(x['code'] for x in s['statuses']))
+    for s in job['searches']:
+        out.append(f"- 查询：{clean(s['query'])}")
+        names={'read':'已读取原文','unrelated-to-event':'未匹配本案实体或主题','read-failed':'读取失败','not-policy-document':'不是法律政策原文','document-limit':'达到原文数量上限','search-failed':'搜索调用失败'}
+        for item in s['statuses']:out.append(f"  - {clean(item.get('url'))}：{item.get('reason') or names.get(item['code'],item['code'])}")
     return '\n'.join(out)+'\n'

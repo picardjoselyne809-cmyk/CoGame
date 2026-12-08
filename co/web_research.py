@@ -10,6 +10,9 @@ import re
 import socket
 import ssl
 from urllib.parse import urlencode, urlsplit, urlunsplit
+from urllib.parse import urljoin
+import gzip
+import zlib
 from co.evidence import require
 from co.inputs import PageText
 
@@ -27,7 +30,7 @@ def public_target(url):
 
 class PinnedHTTPS(http.client.HTTPSConnection):
     def __init__(self, host, address):
-        super().__init__(host, timeout=8, context=ssl.create_default_context())
+        super().__init__(host, timeout=20, context=ssl.create_default_context())
         self.address = address
 
     def connect(self):
@@ -39,17 +42,46 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             raise
 
 
-def fetch_public(url, headers=None):
+class PublicReadError(ValueError):
+    pass
+
+
+def read_failure(exc):
+    if isinstance(exc,PublicReadError):return str(exc)
+    if isinstance(exc,(socket.timeout,TimeoutError)):return '读取超时'
+    if isinstance(exc,ssl.SSLError):return 'HTTPS证书或握手失败'
+    if isinstance(exc,socket.gaierror):return '域名解析失败'
+    if isinstance(exc,ConnectionError):return '连接失败或被远端关闭'
+    if isinstance(exc,ValueError):
+        allowed=('公开来源必须为无凭证的 HTTPS 地址','公开检索禁止访问内网或保留地址','不支持的原文类型','没有可读文本；扫描件需要OCR','原文超过读取上限')
+        if str(exc) in allowed:return str(exc)
+    return '正文解析或网络读取失败（'+type(exc).__name__+'）'
+
+
+def fetch_public(url, headers=None, _visited=None):
+    visited=tuple(_visited or ())
+    if url in visited or len(visited)>=4:raise PublicReadError('重定向循环或超过3跳')
     p, address = public_target(url)
     connection = PinnedHTTPS(p.hostname, address)
     try:
         connection.request('GET', urlunsplit(('', '', p.path or '/', p.query, '')),
                            headers={'User-Agent':'CoGame-Research/1.0','Accept-Encoding':'identity', **(headers or {})})
         response = connection.getresponse()
-        require(response.status == 200, '来源返回非成功状态；重定向不自动跟随')
-        require(response.getheader('Content-Encoding', 'identity') == 'identity', '不支持压缩来源')
+        if response.status in (301,302,303,307,308):
+            location=response.getheader('Location')
+            if not location:raise PublicReadError('重定向缺少目标地址')
+            target=urljoin(url,location)
+            public_target(target)
+            return fetch_public(target,None,(*visited,url))
+        if response.status!=200:raise PublicReadError('HTTP '+str(response.status))
         data = response.read(MAX_BYTES + 1)
         require(len(data) <= MAX_BYTES, '原文超过读取上限')
+        encoding=response.getheader('Content-Encoding','identity').lower()
+        if encoding=='gzip':
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as compressed:data=compressed.read(MAX_BYTES+1)
+        elif encoding=='deflate':data=zlib.decompressobj().decompress(data,MAX_BYTES+1)
+        elif encoding!='identity':raise PublicReadError('不支持的压缩格式：'+encoding[:12])
+        require(len(data)<=MAX_BYTES,'原文超过读取上限')
         return data, response.getheader('Content-Type', '')
     finally:
         connection.close()
